@@ -6,7 +6,7 @@
 # The release binary runs in a headless sway of its own, inside bubblewrap with a made-up home and
 # CUSTOMERS.DAT, a made-up file of a mainframe: nothing shows on the desktop, no real file can appear,
 # and the clipboard and the settings of the user are never touched.
-# Needs sway, wtype, grim, jq, bwrap, ImageMagick, and the pointer of the UI tests
+# Needs a C compiler, sway, wtype, grim, jq, bwrap, ImageMagick, and the pointer of the UI tests
 # (~/.local/share/wl-test/wl-input, section 17 of the shared rules) or WL_INPUT=<its path>.
 set -euo pipefail
 
@@ -21,7 +21,7 @@ width=1200 height=750 scale=1.5 left=100 top=75
 all=(hero editing records find encodings information settings)
 
 die() { echo "capture.sh: $*" >&2; exit 1; }
-for tool in sway swaymsg wtype grim jq bwrap magick; do
+for tool in cc sway swaymsg wtype grim jq bwrap magick; do
     command -v "$tool" >/dev/null || die "$tool not found"
 done
 [[ -x $bin ]] || die "no release binary, run make release first"
@@ -47,7 +47,12 @@ for_window [all] floating enable
 CONF
 export XDG_RUNTIME_DIR=$runtime
 unset DISPLAY WAYLAND_DISPLAY SWAYSOCK DBUS_SESSION_BUS_ADDRESS
-WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 sway -c "$work/sway.conf" >"$work/sway.log" 2>&1 &
+# sway announces neither minimize nor maximize, and the app hides the buttons nobody honors. It runs
+# from a copy, since the loader ignores LD_PRELOAD for the installed one, which has capabilities.
+cc -shared -fPIC -o "$work/window-buttons.so" "$here/window-buttons.c" -ldl
+cp "$(command -v sway)" "$work/sway"
+LD_PRELOAD=$work/window-buttons.so WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 \
+    "$work/sway" -c "$work/sway.conf" >"$work/sway.log" 2>&1 &
 sway_pid=$!
 for _ in $(seq 50); do
     sleep 0.1
