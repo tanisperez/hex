@@ -70,8 +70,7 @@ jobs:
       - name: Build
         run: cargo build --release --target ${{ matrix.target }}
 
-      # The tests run where each system's own code is compiled: Windows has its own trash
-      # and clipboard.
+      # The tests run where each system's own code is compiled: Windows reads files its own way.
       - name: Test
         run: cargo test --release --workspace --target ${{ matrix.target }}
 
