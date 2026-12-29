@@ -80,6 +80,7 @@ pub struct AppView {
     pub(super) updater: Entity<Updater>,
     title: String,
     _activation: Subscription,
+    _focus_lost: Subscription,
 }
 
 impl AppView {
@@ -97,6 +98,13 @@ impl AppView {
         let activation = cx.observe_window_activation(window, |this, window, cx| {
             if window.is_window_active() {
                 this.look_for_changes(cx);
+            }
+        });
+        // A dialog that a menu opened gives the focus back to the menu, which is gone: without this,
+        // no key works until something is clicked.
+        let focus_lost = cx.on_focus_lost(window, |this, window, cx| {
+            if !window.has_active_dialog(cx) {
+                this.focus.focus(window, cx);
             }
         });
         let mut view = Self {
@@ -128,6 +136,7 @@ impl AppView {
             updater: Self::new_updater(settings.check_updates, cx),
             title: String::new(),
             _activation: activation,
+            _focus_lost: focus_lost,
             settings,
         };
         view.open_paths(paths, cx);

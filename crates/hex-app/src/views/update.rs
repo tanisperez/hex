@@ -24,8 +24,9 @@ impl AppView {
             .update(cx, |updater, cx| updater.check_manually(window, cx));
     }
 
-    /// The pending update, `None` while none was found. Nothing is ever pending to be saved.
+    /// The pending update, `None` while none was found. Its restart asks first when
+    /// closing the window would.
     pub(super) fn render_update_button(&self, cx: &App) -> Option<NoticeButton> {
-        telaio_app::update::title_bar_button(&self.updater, false, None, cx)
+        telaio_app::update::title_bar_button(&self.updater, self.is_pending(), None, cx)
     }
 }

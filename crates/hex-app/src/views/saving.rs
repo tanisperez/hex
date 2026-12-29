@@ -295,10 +295,16 @@ impl AppView {
         .detach();
     }
 
+    /// Whether leaving now would lose something: a file has changes, or is still being saved.
+    pub(super) fn is_pending(&self) -> bool {
+        self.documents
+            .iter()
+            .any(|document| document.busy.is_some() || document.is_dirty())
+    }
+
     /// Whether the window can close now. Otherwise it asks, and closes it later.
     pub fn should_close(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
-        let busy = self.documents.iter().any(|other| other.busy.is_some());
-        if !busy && !self.documents.iter().any(Document::is_dirty) {
+        if !self.is_pending() {
             return true;
         }
         let ids = self.documents.iter().map(|document| document.id).collect();
