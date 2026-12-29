@@ -464,14 +464,10 @@ kbd {
     z-index: -1;
 }
 
-/* The screenshots are the bare window: the page gives them the corners, the edge and the shadow.
-   The radius follows the size of the image, 10 px of a 1200 x 750 window. */
+/* The screenshots carry the window's own corners, soft shadow and transparent margin, so the frame
+   pulls them out by that margin to line the window edges up with the page grid. */
 .shot img {
     width: 100%;
-    border-radius: 0.83% / 1.33%;
-    box-shadow:
-        0 0 0 1px var(--border-strong),
-        0 24px 64px -24px rgba(0, 0, 0, 0.35);
 }
 
 /* Every screenshot comes in both themes and shows the one that matches the page. */
@@ -492,6 +488,11 @@ kbd {
     :root:not([data-theme]) .shot .dark {
         display: block;
     }
+}
+
+/* 20 px of a window of 1200. */
+.hero-shot .shot {
+    margin: 0 -1.67%;
 }
 
 /* Highlights strip */
@@ -672,7 +673,7 @@ kbd {
 
 .feature .shot {
     grid-column: 1 / -1;
-    margin: 16px 0 0;
+    margin: 16px -1.67% 0;
 }
 
 /* Grid of small capabilities */

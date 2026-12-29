@@ -6,7 +6,8 @@
 # The release binary runs in a headless sway of its own, inside bubblewrap with a made-up home and
 # CUSTOMERS.DAT, a made-up file of a mainframe: nothing shows on the desktop, no real file can appear,
 # and the clipboard and the settings of the user are never touched.
-# Needs a C compiler, sway, wtype, grim, jq, bwrap, ImageMagick, and the pointer of the UI tests
+# Needs a C compiler, sway, wtype, grim, jq, bwrap, ImageMagick, Python with GTK 4, NumPy and Pillow,
+# and the pointer of the UI tests
 # (~/.local/share/wl-test/wl-input, section 17 of the shared rules) or WL_INPUT=<its path>.
 set -euo pipefail
 
@@ -16,8 +17,9 @@ here=$root/site/screenshots
 out=$root/site/img
 work=$root/target/screenshots
 pointer=${WL_INPUT:-$HOME/.local/share/wl-test/wl-input/target/release/wl-input}
-# Logical size of the window and its place. At this scale the images are 1800 x 1125.
-width=1200 height=750 scale=1.5 left=100 top=75
+# Logical size of the window, its place, and the shadow around it, which is in the image with the round
+# corners of the window. At this scale the images are 1860 x 1185.
+width=1200 height=750 scale=1.5 left=100 top=75 shadow=20
 all=(hero editing records find encodings information settings)
 
 die() { echo "capture.sh: $*" >&2; exit 1; }
@@ -30,9 +32,9 @@ done
 mkdir -p "$work" "$out"
 runtime=$(mktemp -d)
 chmod 700 "$runtime"
-sway_pid='' app_pid='' pointer_pid=''
+sway_pid='' app_pid='' pointer_pid='' backdrop_pid=''
 cleanup() {
-    for pid in $app_pid $pointer_pid $sway_pid; do kill "$pid" 2>/dev/null || true; done
+    for pid in $app_pid $backdrop_pid $pointer_pid $sway_pid; do kill "$pid" 2>/dev/null || true; done
     rm -rf "$runtime"
 }
 trap cleanup EXIT
@@ -44,6 +46,8 @@ default_border none
 default_floating_border none
 focus_follows_mouse no
 for_window [all] floating enable
+for_window [app_id="codes.tanis.backdrop"] floating disable
+no_focus [app_id="codes.tanis.backdrop"]
 CONF
 export XDG_RUNTIME_DIR=$runtime
 unset DISPLAY WAYLAND_DISPLAY SWAYSOCK DBUS_SESSION_BUS_ADDRESS
@@ -68,6 +72,14 @@ mkfifo "$runtime/pointer"
 pointer_pid=$!
 exec 3>"$runtime/pointer"
 
+# What is behind the window: black, and white after a USR1.
+python3 "$here/backdrop.py" 2>"$work/backdrop.log" &
+backdrop_pid=$!
+for _ in $(seq 50); do
+    sleep 0.1
+    ! swaymsg -t get_tree | grep -q codes.tanis.backdrop || break
+done
+
 # point X Y: moves the pointer to a place of the window. wl-input counts a screen of 1600 x 1000.
 point() {
     echo "move $((($1 + left) * 1600 / 1400)) $((($2 + top) * 1000 / 900))" >&3
@@ -88,7 +100,6 @@ launch() {
     cat >"$home/.config/hex/settings.toml" <<TOML
 language = "en"
 theme = "$theme"
-rounded_corners = false
 check_updates = false
 open_as = "${AS:-ebcdic}"
 TOML
@@ -129,10 +140,18 @@ quit() {
     sleep 0.3
 }
 
-# save NAME THEME: captures the window and closes it.
+# save NAME THEME: captures the window with its shadow and closes it. Over black and over white, to get
+# the transparency of the shadow and of the corners back.
 save() {
-    grim -g "$(rect)" "$work/$1-$2.png"
-    magick "$work/$1-$2.png" -quality 88 -define webp:method=6 "$out/$1-$2.webp"
+    local region="$((left - shadow)),$((top - shadow)) $((width + 2 * shadow))x$((height + 2 * shadow))"
+    grim -g "$region" "$work/black.png"
+    kill -USR1 "$backdrop_pid"
+    sleep 0.5
+    grim -g "$region" "$work/white.png"
+    kill -USR1 "$backdrop_pid"
+    python3 "$here/unmatte.py" "$work/black.png" "$work/white.png" "$work/$1-$2.png"
+    magick "$work/$1-$2.png" -quality 88 -define webp:method=6 -define webp:alpha-quality=90 \
+        "$out/$1-$2.webp"
     echo "$1-$2.webp $(magick identify -format '%wx%h' "$out/$1-$2.webp")"
     quit
 }
