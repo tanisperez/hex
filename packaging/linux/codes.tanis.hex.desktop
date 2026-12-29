@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Hex
+GenericName=Hex Viewer
+GenericName[es]=Visor hexadecimal
+GenericName[gl]=Visor hexadecimal
+GenericName[it]=Visualizzatore esadecimale
+Comment=See the bytes of any file, also in EBCDIC
+Comment[es]=Mira los bytes de cualquier archivo, también en EBCDIC
+Comment[gl]=Mira os bytes de calquera ficheiro, tamén en EBCDIC
+Comment[it]=Guarda i byte di qualsiasi file, anche in EBCDIC
+Exec=hex %F
+Icon=codes.tanis.hex
+Terminal=false
+Categories=Development;Utility;
+MimeType=application/octet-stream;
+Keywords=hex;hexadecimal;binary;bytes;dump;EBCDIC;mainframe;encoding;
+StartupNotify=true
+StartupWMClass=codes.tanis.hex

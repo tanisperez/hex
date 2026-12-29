@@ -1,0 +1,547 @@
+# The window: the bytes, the inspector, the search and the dialogs. Rules and glossary: docs/i18n.md
+_version: 2
+"open.title":
+  en: "Open files"
+  es: "Abrir archivos"
+  gl: "Abrir ficheiros"
+  it: "Apri file"
+"mode.hex":
+  en: "Hexadecimal"
+  es: "Hexadecimal"
+  gl: "Hexadecimal"
+  it: "Esadecimale"
+"mode.records":
+  en: "Records"
+  es: "Registros"
+  gl: "Rexistros"
+  it: "Record"
+"grid.offset":
+  en: "Offset"
+  es: "Offset"
+  gl: "Offset"
+  it: "Offset"
+"grid.record":
+  en: "Record"
+  es: "Registro"
+  gl: "Rexistro"
+  it: "Record"
+"map.tooltip":
+  en: "Map of the file"
+  es: "Mapa del archivo"
+  gl: "Mapa do ficheiro"
+  it: "Mappa del file"
+"number.percent":
+  en: "%{value}%"
+  es: "%{value} %"
+  gl: "%{value} %"
+  it: "%{value}%"
+"date.format":
+  en: "%Y-%m-%d %H:%M:%S"
+  es: "%d/%m/%Y %H:%M:%S"
+  gl: "%d/%m/%Y %H:%M:%S"
+  it: "%d/%m/%Y %H:%M:%S"
+"size.bytes.one":
+  en: "%{count} byte"
+  es: "%{count} byte"
+  gl: "%{count} byte"
+  it: "%{count} byte"
+"size.bytes.other":
+  en: "%{count} bytes"
+  es: "%{count} bytes"
+  gl: "%{count} bytes"
+  it: "%{count} byte"
+"size.records.one":
+  en: "%{count} record"
+  es: "%{count} registro"
+  gl: "%{count} rexistro"
+  it: "%{count} record"
+"size.records.other":
+  en: "%{count} records"
+  es: "%{count} registros"
+  gl: "%{count} rexistros"
+  it: "%{count} record"
+"empty.title":
+  en: "Open a file to see its bytes"
+  es: "Abre un archivo para ver sus bytes"
+  gl: "Abre un ficheiro para ver os seus bytes"
+  it: "Apri un file per vederne i byte"
+"empty.detail":
+  en: "Hex only reads: it never changes the file. Files can also be dropped on the window."
+  es: "Hex solo lee: nunca cambia el archivo. También se puede arrastrar a la ventana."
+  gl: "Hex só le: nunca cambia o ficheiro. Tamén se pode arrastrar á xanela."
+  it: "Hex legge soltanto: non modifica mai il file. Si può anche trascinare nella finestra."
+"empty.open":
+  en: "Open a file"
+  es: "Abrir un archivo"
+  gl: "Abrir un ficheiro"
+  it: "Apri un file"
+"empty.file":
+  en: "The file is empty"
+  es: "El archivo está vacío"
+  gl: "O ficheiro está baleiro"
+  it: "Il file è vuoto"
+"empty.file_detail":
+  en: "It has no bytes to show."
+  es: "No tiene bytes que mostrar."
+  gl: "Non ten bytes que amosar."
+  it: "Non ha byte da mostrare."
+"error.title":
+  en: "%{name} cannot be read"
+  es: "No se puede leer %{name}"
+  gl: "Non se pode ler %{name}"
+  it: "Impossibile leggere %{name}"
+"error.retry":
+  en: "Try again"
+  es: "Reintentar"
+  gl: "Reintentar"
+  it: "Riprova"
+"error.folder":
+  en: "It is a folder, not a file."
+  es: "Es una carpeta, no un archivo."
+  gl: "É un cartafol, non un ficheiro."
+  it: "È una cartella, non un file."
+"error.not_seekable":
+  en: "It is a device or a pipe, without a beginning and an end."
+  es: "Es un dispositivo o una tubería, sin principio ni fin."
+  gl: "É un dispositivo ou unha tubaxe, sen principio nin fin."
+  it: "È un dispositivo o una pipe, senza inizio né fine."
+"error.shorter":
+  en: "The file is shorter than when it was opened."
+  es: "El archivo es más corto que cuando se abrió."
+  gl: "O ficheiro é máis curto ca cando se abriu."
+  it: "Il file è più corto di quando è stato aperto."
+"notice.ebcdic":
+  en: "This file looks like EBCDIC: %{share} of its first bytes are letters, digits or spaces in that table."
+  es: "Este archivo parece EBCDIC: el %{share} de sus primeros bytes son letras, cifras o espacios en esa tabla."
+  gl: "Este ficheiro parece EBCDIC: o %{share} dos seus primeiros bytes son letras, cifras ou espazos nesa táboa."
+  it: "Questo file sembra EBCDIC: il %{share} dei primi byte sono lettere, cifre o spazi in quella tabella."
+"notice.read_as":
+  en: "Read as %{encoding}"
+  es: "Leer como %{encoding}"
+  gl: "Ler como %{encoding}"
+  it: "Leggi come %{encoding}"
+"notice.changed":
+  en: "%{name} has changed on the disk. What is on screen is the previous version."
+  es: "%{name} ha cambiado en el disco. Lo que se ve es la versión anterior."
+  gl: "%{name} cambiou no disco. O que se ve é a versión anterior."
+  it: "%{name} è cambiato sul disco. Quella sullo schermo è la versione precedente."
+"inspector.title":
+  en: "Inspector"
+  es: "Inspector"
+  gl: "Inspector"
+  it: "Ispettore"
+"inspector.byte":
+  en: "Byte"
+  es: "Byte"
+  gl: "Byte"
+  it: "Byte"
+"inspector.integers":
+  en: "Integers"
+  es: "Enteros"
+  gl: "Enteiros"
+  it: "Interi"
+"inspector.floats":
+  en: "Floating point"
+  es: "Coma flotante"
+  gl: "Coma flotante"
+  it: "Virgola mobile"
+"inspector.mainframe":
+  en: "Mainframe, in the selection"
+  es: "Mainframe, en la selección"
+  gl: "Mainframe, na selección"
+  it: "Mainframe, nella selezione"
+"inspector.date":
+  en: "Date"
+  es: "Fecha"
+  gl: "Data"
+  it: "Data"
+"inspector.binary":
+  en: "Binary"
+  es: "Binario"
+  gl: "Binario"
+  it: "Binario"
+"inspector.character":
+  en: "Character"
+  es: "Carácter"
+  gl: "Carácter"
+  it: "Carattere"
+"inspector.float_ibm":
+  en: "IBM float"
+  es: "Float IBM"
+  gl: "Float IBM"
+  it: "Float IBM"
+"inspector.zoned":
+  en: "Zoned"
+  es: "Con zona"
+  gl: "Con zona"
+  it: "Con zona"
+"inspector.unix32":
+  en: "Unix, 32 bits"
+  es: "Unix, 32 bits"
+  gl: "Unix, 32 bits"
+  it: "Unix, 32 bit"
+"inspector.space":
+  en: "space"
+  es: "espacio"
+  gl: "espazo"
+  it: "spazio"
+"inspector.control":
+  en: "control"
+  es: "control"
+  gl: "control"
+  it: "controllo"
+"inspector.out_of_table":
+  en: "not in the table"
+  es: "fuera de la tabla"
+  gl: "fóra da táboa"
+  it: "fuori dalla tabella"
+"inspector.invalid":
+  en: "not valid"
+  es: "no válido"
+  gl: "non válido"
+  it: "non valido"
+"inspector.copy":
+  en: "Copy"
+  es: "Copiar"
+  gl: "Copiar"
+  it: "Copia"
+"find.text":
+  en: "Text"
+  es: "Texto"
+  gl: "Texto"
+  it: "Testo"
+"find.hex":
+  en: "Hex"
+  es: "Hex"
+  gl: "Hex"
+  it: "Hex"
+"find.number":
+  en: "Number"
+  es: "Número"
+  gl: "Número"
+  it: "Numero"
+"find.looks":
+  en: "Finds %{bytes}"
+  es: "Busca %{bytes}"
+  gl: "Busca %{bytes}"
+  it: "Cerca %{bytes}"
+"find.place":
+  en: "%{index} of %{count}"
+  es: "%{index} de %{count}"
+  gl: "%{index} de %{count}"
+  it: "%{index} di %{count}"
+"find.none":
+  en: "No results"
+  es: "Sin resultados"
+  gl: "Sen resultados"
+  it: "Nessun risultato"
+"find.running":
+  en: "Finding, %{share}"
+  es: "Buscando, %{share}"
+  gl: "Buscando, %{share}"
+  it: "Ricerca, %{share}"
+"find.results":
+  en: "Results"
+  es: "Resultados"
+  gl: "Resultados"
+  it: "Risultati"
+"find.not_in_encoding":
+  en: "%{encoding} has no \"%{char}\""
+  es: "%{encoding} no tiene \"%{char}\""
+  gl: "%{encoding} non ten \"%{char}\""
+  it: "%{encoding} non ha \"%{char}\""
+"find.not_hex":
+  en: "Pairs of digits from 0 to F: C3 D6"
+  es: "Parejas de cifras de 0 a F: C3 D6"
+  gl: "Parellas de cifras de 0 a F: C3 D6"
+  it: "Coppie di cifre da 0 a F: C3 D6"
+"find.not_number":
+  en: "An integer of 64 bits at most"
+  es: "Un entero de 64 bits como mucho"
+  gl: "Un enteiro de 64 bits como moito"
+  it: "Un intero di 64 bit al massimo"
+"go_to.title":
+  en: "Go to an offset"
+  es: "Ir a un offset"
+  gl: "Ir a un offset"
+  it: "Vai a un offset"
+"go_to.place":
+  en: "Offset %{offset} in decimal, record %{record}, column %{column}."
+  es: "Offset %{offset} en decimal, registro %{record}, columna %{column}."
+  gl: "Offset %{offset} en decimal, rexistro %{record}, columna %{column}."
+  it: "Offset %{offset} in decimale, record %{record}, colonna %{column}."
+"go_to.invalid":
+  en: "It is not an offset of this file. The last one is %{last}."
+  es: "No es un offset de este archivo. El último es %{last}."
+  gl: "Non é un offset deste ficheiro. O último é %{last}."
+  it: "Non è un offset di questo file. L'ultimo è %{last}."
+"go_to.help":
+  en: "In hexadecimal (0x1A0) or decimal (416), from the cursor (+64, -16) or from the end (end-80)."
+  es: "En hexadecimal (0x1A0) o decimal (416), desde el cursor (+64, -16) o desde el final (fin-80)."
+  gl: "En hexadecimal (0x1A0) ou decimal (416), desde o cursor (+64, -16) ou desde o final (fin-80)."
+  it: "In esadecimale (0x1A0) o decimale (416), dal cursore (+64, -16) o dalla fine (fine-80)."
+"go_to.confirm":
+  en: "Go"
+  es: "Ir"
+  gl: "Ir"
+  it: "Vai"
+"record_length.title":
+  en: "Record length"
+  es: "Longitud del registro"
+  gl: "Lonxitude do rexistro"
+  it: "Lunghezza del record"
+"record_length.help":
+  en: "The bytes of each record. Hex remembers it for this file."
+  es: "Los bytes de cada registro. Hex la recuerda para este archivo."
+  gl: "Os bytes de cada rexistro. Hex recórdaa para este ficheiro."
+  it: "I byte di ogni record. Hex la ricorda per questo file."
+"record_length.exact":
+  en: "%{records}, with no bytes left over."
+  es: "%{records}, sin que sobren bytes."
+  gl: "%{records}, sen que sobren bytes."
+  it: "%{records}, senza byte in più."
+"record_length.rest":
+  en: "%{records}. The last one only has %{bytes}."
+  es: "%{records}. El último solo tiene %{bytes}."
+  gl: "%{records}. O último só ten %{bytes}."
+  it: "%{records}. L'ultimo ha solo %{bytes}."
+"record_length.invalid":
+  en: "A number from 1 to %{most}."
+  es: "Un número de 1 a %{most}."
+  gl: "Un número de 1 a %{most}."
+  it: "Un numero da 1 a %{most}."
+"record_length.confirm":
+  en: "Use it"
+  es: "Usar"
+  gl: "Usar"
+  it: "Usa"
+"record_length.choose":
+  en: "Other…"
+  es: "Otra…"
+  gl: "Outra…"
+  it: "Altra…"
+"information.title":
+  en: "File information"
+  es: "Información del archivo"
+  gl: "Información do ficheiro"
+  it: "Informazioni sul file"
+"information.file":
+  en: "File"
+  es: "Archivo"
+  gl: "Ficheiro"
+  it: "File"
+"information.size":
+  en: "Size"
+  es: "Tamaño"
+  gl: "Tamaño"
+  it: "Dimensione"
+"information.reading":
+  en: "Reading the file, %{share}"
+  es: "Leyendo el archivo, %{share}"
+  gl: "Lendo o ficheiro, %{share}"
+  it: "Lettura del file, %{share}"
+"information.copy":
+  en: "Copy %{name}"
+  es: "Copiar %{name}"
+  gl: "Copiar %{name}"
+  it: "Copia %{name}"
+"information.frequency":
+  en: "How often each byte appears"
+  es: "Frecuencia de cada byte"
+  gl: "Frecuencia de cada byte"
+  it: "Frequenza di ogni byte"
+"information.scale":
+  en: "logarithmic scale, the most common one is %{byte} (%{share})"
+  es: "escala logarítmica, el más repetido es %{byte} (%{share})"
+  gl: "escala logarítmica, o máis repetido é %{byte} (%{share})"
+  it: "scala logaritmica, il più ripetuto è %{byte} (%{share})"
+"information.times.one":
+  en: "%{count} time"
+  es: "%{count} vez"
+  gl: "%{count} vez"
+  it: "%{count} volta"
+"information.times.other":
+  en: "%{count} times"
+  es: "%{count} veces"
+  gl: "%{count} veces"
+  it: "%{count} volte"
+"information.entropy":
+  en: "Entropy %{bits} of 8 bits"
+  es: "Entropía %{bits} de 8 bits"
+  gl: "Entropía %{bits} de 8 bits"
+  it: "Entropia %{bits} di 8 bit"
+"class.filler":
+  en: "Filler (00 and spaces)"
+  es: "Relleno (00 y espacios)"
+  gl: "Recheo (00 e espazos)"
+  it: "Riempimento (00 e spazi)"
+"class.filler_short":
+  en: "Filler"
+  es: "Relleno"
+  gl: "Recheo"
+  it: "Riempimento"
+"class.text":
+  en: "Text"
+  es: "Texto"
+  gl: "Texto"
+  it: "Testo"
+"class.symbols":
+  en: "Accents and symbols"
+  es: "Acentos y símbolos"
+  gl: "Acentos e símbolos"
+  it: "Accenti e simboli"
+"class.control":
+  en: "Control"
+  es: "Control"
+  gl: "Control"
+  it: "Controllo"
+"copy.done":
+  en: "Copied"
+  es: "Copiado"
+  gl: "Copiado"
+  it: "Copiato"
+"copy.too_large":
+  en: "The selection is too large for this. It can be saved to a file."
+  es: "La selección es demasiado grande para esto. Se puede guardar en un archivo."
+  gl: "A selección é grande de máis para isto. Pódese gardar nun ficheiro."
+  it: "La selezione è troppo grande per questo. Si può salvare in un file."
+"save.done":
+  en: "Saved in %{name}"
+  es: "Guardada en %{name}"
+  gl: "Gardada en %{name}"
+  it: "Salvata in %{name}"
+"save.same_file":
+  en: "It is the file that is open. Hex never changes it."
+  es: "Es el archivo que está abierto. Hex nunca lo cambia."
+  gl: "É o ficheiro que está aberto. Hex nunca o cambia."
+  it: "È il file aperto. Hex non lo modifica mai."
+"status.offset":
+  en: "Offset"
+  es: "Offset"
+  gl: "Offset"
+  it: "Offset"
+"status.decimal":
+  en: "Decimal %{offset}"
+  es: "Decimal %{offset}"
+  gl: "Decimal %{offset}"
+  it: "Decimale %{offset}"
+"status.record":
+  en: "Record %{record}, column %{column}"
+  es: "Registro %{record}, columna %{column}"
+  gl: "Rexistro %{record}, columna %{column}"
+  it: "Record %{record}, colonna %{column}"
+"status.selected":
+  en: "%{count} bytes selected"
+  es: "%{count} bytes seleccionados"
+  gl: "%{count} bytes seleccionados"
+  it: "%{count} byte selezionati"
+"status.selected_number":
+  en: "%{count} bytes selected: COMP-3 %{value}"
+  es: "%{count} bytes seleccionados: COMP-3 %{value}"
+  gl: "%{count} bytes seleccionados: COMP-3 %{value}"
+  it: "%{count} byte selezionati: COMP-3 %{value}"
+"status.per_row":
+  en: "%{count} per row"
+  es: "%{count} por fila"
+  gl: "%{count} por fila"
+  it: "%{count} per riga"
+"status.per_record.one":
+  en: "%{count} byte per record"
+  es: "%{count} byte por registro"
+  gl: "%{count} byte por rexistro"
+  it: "%{count} byte per record"
+"status.per_record.other":
+  en: "%{count} bytes per record"
+  es: "%{count} bytes por registro"
+  gl: "%{count} bytes por rexistro"
+  it: "%{count} byte per record"
+"status.read_only":
+  en: "Read only"
+  es: "Solo lectura"
+  gl: "Só lectura"
+  it: "Sola lettura"
+"encoding.search":
+  en: "Number, country or name"
+  es: "Número, país o nombre"
+  gl: "Número, país ou nome"
+  it: "Numero, paese o nome"
+"encoding.none":
+  en: "No encoding with that name"
+  es: "Ninguna codificación con ese nombre"
+  gl: "Ningunha codificación con ese nome"
+  it: "Nessuna codifica con questo nome"
+"encoding.common":
+  en: "Most common"
+  es: "Más comunes"
+  gl: "Máis comúns"
+  it: "Più comuni"
+"encoding.others":
+  en: "Others"
+  es: "Otras"
+  gl: "Outras"
+  it: "Altre"
+"encoding.windows_java":
+  en: "Windows and Java"
+  es: "Windows y Java"
+  gl: "Windows e Java"
+  it: "Windows e Java"
+"encoding.western_europe":
+  en: "Western Europe"
+  es: "Europa occidental"
+  gl: "Europa occidental"
+  it: "Europa occidentale"
+"encoding.central_europe":
+  en: "Central Europe"
+  es: "Europa central"
+  gl: "Europa central"
+  it: "Europa centrale"
+"encoding.cyrillic":
+  en: "Cyrillic"
+  es: "Cirílico"
+  gl: "Cirílico"
+  it: "Cirillico"
+"encoding.old_mac":
+  en: "Old Mac"
+  es: "Mac antiguo"
+  gl: "Mac antigo"
+  it: "Mac vecchi"
+"encoding.latin9_euro":
+  en: "Latin 9, with €"
+  es: "Latin 9, con €"
+  gl: "Latin 9, con €"
+  it: "Latin 9, con €"
+"encoding.spain_euro":
+  en: "Spain, with €"
+  es: "España, con €"
+  gl: "España, con €"
+  it: "Spagna, con €"
+"encoding.united_states":
+  en: "United States"
+  es: "Estados Unidos"
+  gl: "Estados Unidos"
+  it: "Stati Uniti"
+"encoding.international":
+  en: "International"
+  es: "Internacional"
+  gl: "Internacional"
+  it: "Internazionale"
+"encoding.germany":
+  en: "Germany"
+  es: "Alemania"
+  gl: "Alemaña"
+  it: "Germania"
+"encoding.italy":
+  en: "Italy"
+  es: "Italia"
+  gl: "Italia"
+  it: "Italia"
+"encoding.france":
+  en: "France"
+  es: "Francia"
+  gl: "Francia"
+  it: "Francia"
+"encoding.united_kingdom":
+  en: "United Kingdom"
+  es: "Reino Unido"
+  gl: "Reino Unido"
+  it: "Regno Unito"

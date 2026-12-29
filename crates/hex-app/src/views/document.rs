@@ -1,0 +1,188 @@
+//! An open file: what is read of it and how it is shown.
+
+use std::path::PathBuf;
+use std::rc::Rc;
+use std::sync::Arc;
+
+use gpui_kit::*;
+use hex_core::layout::{Layout, Selection};
+use hex_core::{ByteOrder, Class, Encoding, Map, Text};
+use hex_file::{Running, Source};
+
+use crate::state::geometry::Side;
+use crate::state::pages::Piece;
+use crate::state::settings::OrderChoice;
+
+use super::find::Search;
+use super::scrollbars::Across;
+
+/// How many bytes the values of the inspector may need before and after the cursor.
+const NEAR_BEFORE: u64 = 40;
+const NEAR_AFTER: u64 = 80;
+/// The longest selection that is read as a number.
+const MAX_NUMBER: u64 = 31;
+
+pub(super) enum Content {
+    /// It is being opened for the first time.
+    Opening,
+    /// Why it cannot be read.
+    Failed(String),
+    Ready(Arc<Source>),
+}
+
+/// The bar over the bytes.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(super) enum Notice {
+    /// It looks like EBCDIC and is read as something else: how much of it, from 0 to 1.
+    Ebcdic(f64),
+    /// The file is not the one on screen anymore.
+    Changed,
+}
+
+/// The kinds of the parts of the file, as its map draws them.
+pub(super) type Bands = Rc<[(Class, usize)]>;
+
+pub(super) struct Document {
+    pub id: u64,
+    pub path: PathBuf,
+    pub content: Content,
+    pub encoding: Encoding,
+    /// The byte order that was chosen for this file, instead of the one of the settings.
+    pub order: Option<ByteOrder>,
+    /// Whether it shows as records.
+    pub records: bool,
+    pub record_length: u64,
+    pub selection: Selection,
+    pub side: Side,
+    /// The first row on screen, with the part of it that is out.
+    pub top: f64,
+    /// The bytes that each row had when [`Self::top`] was set.
+    pub per_row: u64,
+    /// How far the bytes are moved to the left.
+    pub across: Across,
+    /// The bytes around what is on screen.
+    pub piece: Piece,
+    pub reading: Option<(std::ops::Range<u64>, Task<()>)>,
+    /// The bytes around the cursor when it is far from what is on screen.
+    pub near: Piece,
+    pub reading_near: Option<(std::ops::Range<u64>, Task<()>)>,
+    pub map: Map,
+    pub bands: Option<(Encoding, Bands)>,
+    pub map_task: Option<(Running, Task<()>)>,
+    pub notice: Option<Notice>,
+    pub opening: Option<Task<()>>,
+    pub search: Option<Search>,
+}
+
+impl Document {
+    pub fn new(id: u64, path: PathBuf, encoding: Encoding, record_length: u64) -> Self {
+        Document {
+            id,
+            path,
+            content: Content::Opening,
+            encoding,
+            order: None,
+            records: false,
+            record_length,
+            selection: Selection::default(),
+            side: Side::Hex,
+            top: 0.0,
+            per_row: 0,
+            across: Across::default(),
+            piece: Piece::default(),
+            reading: None,
+            near: Piece::default(),
+            reading_near: None,
+            map: Map::default(),
+            bands: None,
+            map_task: None,
+            notice: None,
+            opening: None,
+            search: None,
+        }
+    }
+
+    pub fn source(&self) -> Option<&Arc<Source>> {
+        match &self.content {
+            Content::Ready(source) => Some(source),
+            _ => None,
+        }
+    }
+
+    pub fn len(&self) -> u64 {
+        self.source().map_or(0, |source| source.len())
+    }
+
+    /// Whether there are bytes to move among.
+    pub fn has_bytes(&self) -> bool {
+        self.len() > 0
+    }
+
+    pub fn order(&self, setting: OrderChoice) -> ByteOrder {
+        self.order.unwrap_or_else(|| setting.order(self.encoding))
+    }
+
+    /// Keeps the first byte on screen when the rows have another length.
+    pub fn follow_rows(&mut self, layout: &Layout) {
+        if self.per_row != layout.per_row {
+            let first = self.top.floor() * self.per_row as f64;
+            self.top = (first / layout.per_row as f64).floor();
+            self.per_row = layout.per_row;
+        }
+        self.top = layout.clamp(self.top);
+    }
+
+    /// Some bytes, when they are in memory.
+    pub fn slice(&self, range: std::ops::Range<u64>) -> Option<&[u8]> {
+        self.piece
+            .slice(range.clone())
+            .or_else(|| self.near.slice(range))
+    }
+
+    /// The bytes that the inspector reads.
+    pub fn near_range(&self) -> std::ops::Range<u64> {
+        let cursor = self.selection.cursor;
+        cursor.saturating_sub(NEAR_BEFORE)..cursor.saturating_add(NEAR_AFTER).min(self.len())
+    }
+
+    /// The text around the cursor and the place of the cursor in it.
+    pub fn at_cursor(&self) -> Option<(Text<'_>, usize)> {
+        let range = self.near_range();
+        let cursor = (self.selection.cursor - range.start) as usize;
+        let text = Text {
+            encoding: self.encoding,
+            offset: range.start,
+            bytes: self.slice(range)?,
+        };
+        (cursor < text.bytes.len()).then_some((text, cursor))
+    }
+
+    /// The bytes selected, when they can be a number. A longer selection is none.
+    pub fn number_bytes(&self) -> &[u8] {
+        let selection = self.selection;
+        if selection.count() > MAX_NUMBER || !self.has_bytes() {
+            return &[];
+        }
+        self.slice(selection.first()..selection.last() + 1)
+            .unwrap_or_default()
+    }
+
+    /// The map in the encoding of now. It is worked out once for each one.
+    pub fn bands(&mut self) -> Bands {
+        match &self.bands {
+            Some((encoding, bands)) if *encoding == self.encoding => bands.clone(),
+            _ => {
+                let bands: Bands = self.map.bands(self.encoding).into();
+                self.bands = Some((self.encoding, bands.clone()));
+                bands
+            }
+        }
+    }
+
+    pub fn set_encoding(&mut self, encoding: Encoding) {
+        self.encoding = encoding;
+        if matches!(self.notice, Some(Notice::Ebcdic(_))) {
+            self.notice = None;
+        }
+    }
+}

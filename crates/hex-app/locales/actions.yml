@@ -1,0 +1,187 @@
+# Names of the actions, in menus, tooltips and the sheet of shortcuts. Rules and glossary: docs/i18n.md
+_version: 2
+"action.open":
+  en: "Open"
+  es: "Abrir"
+  gl: "Abrir"
+  it: "Apri"
+"action.open_file":
+  en: "Open a file"
+  es: "Abrir un archivo"
+  gl: "Abrir un ficheiro"
+  it: "Apri un file"
+"action.reload":
+  en: "Reload"
+  es: "Recargar"
+  gl: "Recargar"
+  it: "Ricarica"
+"action.close":
+  en: "Close"
+  es: "Cerrar"
+  gl: "Pechar"
+  it: "Chiudi"
+"action.cancel":
+  en: "Cancel"
+  es: "Cancelar"
+  gl: "Cancelar"
+  it: "Annulla"
+"action.find":
+  en: "Find"
+  es: "Buscar"
+  gl: "Buscar"
+  it: "Cerca"
+"action.find_next":
+  en: "Next result"
+  es: "Resultado siguiente"
+  gl: "Resultado seguinte"
+  it: "Risultato successivo"
+"action.find_previous":
+  en: "Previous result"
+  es: "Resultado anterior"
+  gl: "Resultado anterior"
+  it: "Risultato precedente"
+"action.find_selection":
+  en: "Find these bytes"
+  es: "Buscar estos bytes"
+  gl: "Buscar estes bytes"
+  it: "Cerca questi byte"
+"action.go_to":
+  en: "Go to an offset"
+  es: "Ir a un offset"
+  gl: "Ir a un offset"
+  it: "Vai a un offset"
+"action.information":
+  en: "File information"
+  es: "Información del archivo"
+  gl: "Información do ficheiro"
+  it: "Informazioni sul file"
+"action.inspector":
+  en: "Inspector"
+  es: "Inspector"
+  gl: "Inspector"
+  it: "Ispettore"
+"action.encoding":
+  en: "Choose the encoding"
+  es: "Elegir la codificación"
+  gl: "Elixir a codificación"
+  it: "Scegli la codifica"
+"action.byte_order":
+  en: "Change the byte order"
+  es: "Cambiar el orden de los bytes"
+  gl: "Cambiar a orde dos bytes"
+  it: "Cambia l'ordine dei byte"
+"action.copy_hex":
+  en: "Copy as hexadecimal"
+  es: "Copiar en hexadecimal"
+  gl: "Copiar en hexadecimal"
+  it: "Copia in esadecimale"
+"action.copy_text":
+  en: "Copy as text"
+  es: "Copiar como texto"
+  gl: "Copiar como texto"
+  it: "Copia come testo"
+"action.copy_base64":
+  en: "Copy as Base64"
+  es: "Copiar como Base64"
+  gl: "Copiar como Base64"
+  it: "Copia come Base64"
+"action.copy_c":
+  en: "Copy as a C array"
+  es: "Copiar como matriz de C"
+  gl: "Copiar como matriz de C"
+  it: "Copia come array C"
+"action.copy_rust":
+  en: "Copy as a Rust array"
+  es: "Copiar como matriz de Rust"
+  gl: "Copiar como matriz de Rust"
+  it: "Copia come array Rust"
+"action.copy_offset":
+  en: "Copy the offset"
+  es: "Copiar el offset"
+  gl: "Copiar o offset"
+  it: "Copia l'offset"
+"action.save_selection":
+  en: "Save the selection to a file"
+  es: "Guardar la selección en un archivo"
+  gl: "Gardar a selección nun ficheiro"
+  it: "Salva la selezione in un file"
+"action.select_all":
+  en: "Select all"
+  es: "Seleccionar todo"
+  gl: "Seleccionar todo"
+  it: "Seleziona tutto"
+"action.shortcuts":
+  en: "Keyboard shortcuts"
+  es: "Atajos de teclado"
+  gl: "Atallos de teclado"
+  it: "Scorciatoie da tastiera"
+"shortcuts.move":
+  en: "Move around"
+  es: "Moverse"
+  gl: "Moverse"
+  it: "Spostarsi"
+"shortcuts.view":
+  en: "View"
+  es: "Ver"
+  gl: "Ver"
+  it: "Vista"
+"shortcuts.find_copy":
+  en: "Find and copy"
+  es: "Buscar y copiar"
+  gl: "Buscar e copiar"
+  it: "Cercare e copiare"
+"shortcuts.file":
+  en: "File"
+  es: "Archivo"
+  gl: "Ficheiro"
+  it: "File"
+"shortcuts.start":
+  en: "Start of the file"
+  es: "Inicio del archivo"
+  gl: "Inicio do ficheiro"
+  it: "Inizio del file"
+"shortcuts.end":
+  en: "End of the file"
+  es: "Fin del archivo"
+  gl: "Fin do ficheiro"
+  it: "Fine del file"
+"shortcuts.extend":
+  en: "Select while moving"
+  es: "Seleccionar al moverse"
+  gl: "Seleccionar ao moverse"
+  it: "Selezionare spostandosi"
+"shortcuts.side":
+  en: "Switch between bytes and text"
+  es: "Pasar entre bytes y texto"
+  gl: "Pasar entre bytes e texto"
+  it: "Passare tra byte e testo"
+"shortcuts.records":
+  en: "Hexadecimal or records"
+  es: "Hexadecimal o registros"
+  gl: "Hexadecimal ou rexistros"
+  it: "Esadecimale o record"
+"shortcuts.ebcdic":
+  en: "EBCDIC or the other encoding"
+  es: "EBCDIC o la otra codificación"
+  gl: "EBCDIC ou a outra codificación"
+  it: "EBCDIC o l'altra codifica"
+"shortcuts.larger":
+  en: "Larger bytes"
+  es: "Bytes más grandes"
+  gl: "Bytes máis grandes"
+  it: "Byte più grandi"
+"shortcuts.smaller":
+  en: "Smaller bytes"
+  es: "Bytes más pequeños"
+  gl: "Bytes máis pequenos"
+  it: "Byte più piccoli"
+"shortcuts.close_tab":
+  en: "Close the tab"
+  es: "Cerrar la pestaña"
+  gl: "Pechar a lapela"
+  it: "Chiudere la scheda"
+"shortcuts.next_tab":
+  en: "Next tab"
+  es: "Pestaña siguiente"
+  gl: "Lapela seguinte"
+  it: "Scheda successiva"

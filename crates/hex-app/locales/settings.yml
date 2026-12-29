@@ -1,0 +1,257 @@
+# The Settings modal. Rules and glossary: docs/i18n.md
+_version: 2
+"settings.title":
+  en: "Settings"
+  es: "Configuración"
+  gl: "Configuración"
+  it: "Impostazioni"
+"settings.category.appearance":
+  en: "Appearance"
+  es: "Apariencia"
+  gl: "Aparencia"
+  it: "Aspetto"
+"settings.category.shortcuts":
+  en: "Shortcuts"
+  es: "Atajos"
+  gl: "Atallos"
+  it: "Scorciatoie"
+"settings.category.about":
+  en: "About"
+  es: "Acerca de"
+  gl: "Acerca de"
+  it: "Informazioni"
+"settings.reset":
+  en: "Reset"
+  es: "Restablecer"
+  gl: "Restablecer"
+  it: "Ripristina"
+"settings.open_file":
+  en: "Open the file"
+  es: "Abrir el archivo"
+  gl: "Abrir o ficheiro"
+  it: "Apri il file"
+"settings.automatic":
+  en: "Automatic"
+  es: "Automático"
+  gl: "Automático"
+  it: "Automatico"
+"settings.mode":
+  en: "Mode"
+  es: "Modo"
+  gl: "Modo"
+  it: "Modalità"
+"settings.color_theme":
+  en: "Color theme"
+  es: "Tema de color"
+  gl: "Tema de cor"
+  it: "Tema di colore"
+"settings.language":
+  en: "Language"
+  es: "Idioma"
+  gl: "Idioma"
+  it: "Lingua"
+"settings.language_detail":
+  en: "Automatic follows the system."
+  es: "Automático sigue el del sistema."
+  gl: "Automático segue o do sistema."
+  it: "Automatico segue quella del sistema."
+"settings.font":
+  en: "Font"
+  es: "Fuente"
+  gl: "Fonte"
+  it: "Carattere"
+"settings.font_bundled":
+  en: "%{name} (included)"
+  es: "%{name} (incluida)"
+  gl: "%{name} (incluída)"
+  it: "%{name} (incluso)"
+"settings.font_size":
+  en: "Font size"
+  es: "Tamaño de la fuente"
+  gl: "Tamaño da fonte"
+  it: "Dimensione del carattere"
+"settings.rounded_corners":
+  en: "Rounded corners in the window"
+  es: "Esquinas redondeadas en la ventana"
+  gl: "Esquinas redondeadas na xanela"
+  it: "Angoli arrotondati nella finestra"
+"settings.see_shortcuts":
+  en: "See them"
+  es: "Verlos"
+  gl: "Velos"
+  it: "Vedile"
+"about.updates":
+  en: "Updates"
+  es: "Actualizaciones"
+  gl: "Actualizacións"
+  it: "Aggiornamenti"
+"about.check":
+  en: "Check when it opens"
+  es: "Comprobar al abrir"
+  gl: "Comprobar ao abrir"
+  it: "Controlla all'apertura"
+"about.look":
+  en: "Look for a new version"
+  es: "Buscar una versión nueva"
+  gl: "Buscar unha versión nova"
+  it: "Cerca una nuova versione"
+"about.check_now":
+  en: "Check now"
+  es: "Comprobar ahora"
+  gl: "Comprobar agora"
+  it: "Controlla ora"
+"settings.category.view":
+  en: "View"
+  es: "Vista"
+  gl: "Vista"
+  it: "Vista"
+"settings.category.text":
+  en: "Text"
+  es: "Texto"
+  gl: "Texto"
+  it: "Testo"
+"settings.columns":
+  en: "Bytes per row"
+  es: "Bytes por fila"
+  gl: "Bytes por fila"
+  it: "Byte per riga"
+"settings.columns_detail":
+  en: "Automatic uses as many as fit in the window, 8 at a time. The others are fewer when they do not fit."
+  es: "Automático usa los que quepan en la ventana, de 8 en 8. Los demás son menos cuando no caben."
+  gl: "Automático usa os que caiban na xanela, de 8 en 8. Os demais son menos cando non caben."
+  it: "Automatico usa quelli che entrano nella finestra, a gruppi di 8. Gli altri sono meno quando non entrano."
+"settings.grouping":
+  en: "Space between groups"
+  es: "Espacio entre grupos"
+  gl: "Espazo entre grupos"
+  it: "Spazio tra i gruppi"
+"settings.grouping_detail":
+  en: "A larger gap every so many bytes."
+  es: "Una separación mayor cada tantos bytes."
+  gl: "Unha separación maior cada tantos bytes."
+  it: "Una separazione maggiore ogni tanti byte."
+"settings.grouping.none":
+  en: "None"
+  es: "Ninguno"
+  gl: "Ningún"
+  it: "Nessuno"
+"settings.offsets":
+  en: "Offset"
+  es: "Offset"
+  gl: "Offset"
+  it: "Offset"
+"settings.offsets_detail":
+  en: "How the position of each row is written."
+  es: "Cómo se escribe la posición de cada fila."
+  gl: "Como se escribe a posición de cada fila."
+  it: "Come si scrive la posizione di ogni riga."
+"settings.offsets.hex":
+  en: "Hexadecimal"
+  es: "Hexadecimal"
+  gl: "Hexadecimal"
+  it: "Esadecimale"
+"settings.offsets.decimal":
+  en: "Decimal"
+  es: "Decimal"
+  gl: "Decimal"
+  it: "Decimale"
+"settings.color_bytes":
+  en: "Color the bytes"
+  es: "Colorear los bytes"
+  gl: "Colorear os bytes"
+  it: "Colora i byte"
+"settings.map":
+  en: "Map of the file"
+  es: "Mapa del archivo"
+  gl: "Mapa do ficheiro"
+  it: "Mappa del file"
+"settings.map_detail":
+  en: "The scrollbar shows what is in each part of the file."
+  es: "La barra de desplazamiento muestra qué hay en cada parte del archivo."
+  gl: "A barra de desprazamento amosa que hai en cada parte do ficheiro."
+  it: "La barra di scorrimento mostra che cosa c'è in ogni parte del file."
+"settings.uppercase":
+  en: "Digits from A to F in capital letters"
+  es: "Cifras de la A a la F en mayúsculas"
+  gl: "Cifras do A ao F en maiúsculas"
+  it: "Cifre dalla A alla F in maiuscolo"
+"settings.uppercase_detail":
+  en: "Also when copying as hexadecimal."
+  es: "También al copiar en hexadecimal."
+  gl: "Tamén ao copiar en hexadecimal."
+  it: "Anche nel copiare in esadecimale."
+"settings.hex_font_size":
+  en: "Size of the bytes"
+  es: "Tamaño de letra"
+  gl: "Tamaño de letra"
+  it: "Dimensione dei byte"
+"settings.hex_font_size_detail":
+  en: "The one of the bytes and their text. Ctrl and the wheel change it too."
+  es: "El de los bytes y el texto. Ctrl y la rueda también lo cambian."
+  gl: "O dos bytes e o texto. Ctrl e a roda tamén o cambian."
+  it: "Quella dei byte e del testo. Anche Ctrl e la rotella la cambiano."
+"settings.open_as":
+  en: "When a file opens"
+  es: "Al abrir un archivo"
+  gl: "Ao abrir un ficheiro"
+  it: "All'apertura di un file"
+"settings.open_as_detail":
+  en: "Detect warns when it looks like EBCDIC, without changing anything. With a BOM it opens as UTF."
+  es: "Detectar avisa si parece EBCDIC, sin cambiar nada. Con marca BOM se abre como UTF."
+  gl: "Detectar avisa se parece EBCDIC, sen cambiar nada. Con marca BOM ábrese como UTF."
+  it: "Rileva avvisa se sembra EBCDIC, senza cambiare nulla. Con il BOM si apre come UTF."
+"settings.open_as.detect":
+  en: "Detect"
+  es: "Detectar"
+  gl: "Detectar"
+  it: "Rileva"
+"settings.ebcdic":
+  en: "Preferred EBCDIC page"
+  es: "Página EBCDIC preferida"
+  gl: "Páxina EBCDIC preferida"
+  it: "Pagina EBCDIC preferita"
+"settings.ebcdic_detail":
+  en: "The one Ctrl+E and the warning use."
+  es: "La que usan Ctrl+E y el aviso de detección."
+  gl: "A que usan Ctrl+E e o aviso de detección."
+  it: "Quella che usano Ctrl+E e l'avviso."
+"settings.encoding":
+  en: "Encoding of the rest"
+  es: "Codificación del resto"
+  gl: "Codificación do resto"
+  it: "Codifica degli altri"
+"settings.encoding_detail":
+  en: "The one used when a file is not EBCDIC."
+  es: "La que se usa cuando un archivo no es EBCDIC."
+  gl: "A que se usa cando un ficheiro non é EBCDIC."
+  it: "Quella usata quando un file non è EBCDIC."
+"settings.byte_order":
+  en: "Byte order"
+  es: "Orden de los bytes"
+  gl: "Orde dos bytes"
+  it: "Ordine dei byte"
+"settings.byte_order_detail":
+  en: "Automatic is big endian with EBCDIC and little endian with the rest."
+  es: "Automático usa big endian con EBCDIC y little endian con lo demás."
+  gl: "Automático usa big endian con EBCDIC e little endian co demais."
+  it: "Automatico usa big endian con EBCDIC e little endian con gli altri."
+"settings.record_length":
+  en: "Record length"
+  es: "Longitud del registro"
+  gl: "Lonxitude do rexistro"
+  it: "Lunghezza del record"
+"settings.record_length_detail":
+  en: "The first one of the records view. Then the one of each file is remembered."
+  es: "La inicial de la vista de registros. Después se recuerda la de cada archivo."
+  gl: "A inicial da vista de rexistros. Despois recórdase a de cada ficheiro."
+  it: "Quella iniziale della vista dei record. Poi si ricorda quella di ogni file."
+"settings.shortcuts_detail":
+  en: "The keys that move the cursor work while no field is being written."
+  es: "Las teclas que mueven el cursor funcionan mientras no se escribe en un campo."
+  gl: "As teclas que moven o cursor funcionan mentres non se escribe nun campo."
+  it: "I tasti che muovono il cursore funzionano quando non si scrive in un campo."
+"about.detail":
+  en: "A light hex viewer that also reads EBCDIC. Your files stay on your computer: on its own it only connects to GitHub, to look for a new version, and only in builds with the updater."
+  es: "Un visor hexadecimal ligero que también lee EBCDIC. Tus archivos se quedan en tu equipo: por su cuenta solo se conecta a GitHub para buscar una versión nueva, y solo en las compilaciones con el actualizador."
+  gl: "Un visor hexadecimal lixeiro que tamén le EBCDIC. Os teus ficheiros quedan no teu equipo: pola súa conta só se conecta a GitHub para buscar unha versión nova, e só nas compilacións co actualizador."
+  it: "Un visualizzatore esadecimale leggero che legge anche EBCDIC. I tuoi file restano sul tuo computer: da solo si collega solo a GitHub, per cercare una nuova versione, e solo nelle build con l'aggiornamento."

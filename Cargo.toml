@@ -1,0 +1,62 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+default-members = ["crates/*"]
+
+[workspace.package]
+edition = "2024"
+version = "0.1.0-dev"
+publish = false
+license = "Apache-2.0"
+authors = ["Estanislao Pérez Nartallo <tanisperez@gmail.com>"]
+
+[workspace.dependencies]
+gpui-kit = "1.0.0"
+# The design system and standard components shared with the other desktop apps.
+telaio-ui = { git = "https://github.com/tanisperez/telaio", tag = "v0.63.0" }
+# The application shell: logging, command line pieces, language, numbers, paths, window bootstrap.
+telaio-app = { features = ["update"], git = "https://github.com/tanisperez/telaio", tag = "v0.63.0" }
+# The in-app updater: the releases of GitHub, downloads and installs.
+telaio-update = { git = "https://github.com/tanisperez/telaio", tag = "v0.63.0" }
+serde = "1"
+thiserror = "2"
+toml = "1"
+log = "0.4"
+dirs = "6"
+# Already built by gpui-component (translations); same version.
+rust-i18n = "4.2"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+# Searching bytes: the version already in the tree.
+memchr = "2"
+# The checksums of a file.
+crc32fast = "1"
+md-5 = "0.11"
+sha1 = "0.11"
+sha2 = "0.11"
+pretty_assertions = "1.4"
+tempfile = "3"
+
+[workspace.lints.clippy]
+all = "warn"
+unwrap_used = "warn"
+expect_used = "warn"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+# As in Postino: fat LTO, one codegen unit and stripped. Panics stay as unwind.
+[profile.release]
+lto = "fat"
+codegen-units = 1
+strip = true
+
+# gpui and the other dependencies are far too slow unoptimized (Postino #34).
+[profile.dev.package."*"]
+opt-level = 2
+
+# So are the loops over the bytes of a file.
+[profile.dev.package.hex-core]
+opt-level = 2
+
+[profile.dev.package.hex-file]
+opt-level = 2

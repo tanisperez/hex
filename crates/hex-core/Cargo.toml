@@ -1,0 +1,18 @@
+[package]
+name = "hex-core"
+description = "The domain model of Hex: encodings, values, layout and search patterns. No IO."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+thiserror = { workspace = true }
+
+
+[dev-dependencies]
+pretty_assertions = { workspace = true }
+
+[lints]
+workspace = true
