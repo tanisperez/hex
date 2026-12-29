@@ -3130,7 +3130,7 @@ checksum = "7f24254aa9a54b5c858eaee2f5bccdb46aaf0e486a595ed5fd8f86ba55232a70"
 
 [[package]]
 name = "hex-app"
-version = "0.1.0"
+version = "0.2.0-dev"
 dependencies = [
  "chrono",
  "dirs 6.0.0",
@@ -3152,7 +3152,7 @@ dependencies = [
 
 [[package]]
 name = "hex-cli"
-version = "0.1.0"
+version = "0.2.0-dev"
 dependencies = [
  "pretty_assertions",
  "telaio-app",
@@ -3160,7 +3160,7 @@ dependencies = [
 
 [[package]]
 name = "hex-core"
-version = "0.1.0"
+version = "0.2.0-dev"
 dependencies = [
  "pretty_assertions",
  "thiserror 2.0.27",
@@ -3168,7 +3168,7 @@ dependencies = [
 
 [[package]]
 name = "hex-file"
-version = "0.1.0"
+version = "0.2.0-dev"
 dependencies = [
  "crc32fast",
  "hex-core",
