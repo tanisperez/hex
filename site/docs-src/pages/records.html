@@ -1,0 +1,22 @@
+title: Records
+description: Files without line breaks, one record under another, as a mainframe shows them.
+---
+<h1>Records</h1>
+<p class="lead">Many files, above all the ones of a mainframe, are records of the same length with nothing between them. <kbd>Ctrl</kbd> <kbd>R</kbd> shows one under another.</p>
+
+<div class="shot">
+    <img class="light" src="../img/records-light.webp" width="1800" height="1125" loading="lazy"
+        alt="The same file as records of 80 bytes, with the two digits of each byte under its character.">
+    <img class="dark" src="../img/records-dark.webp" width="1800" height="1125" loading="lazy"
+        alt="The same file as records of 80 bytes, with the two digits of each byte under its character.">
+</div>
+
+<h2>What it shows</h2>
+<p>Each record has three lines: its characters, and under each one the two digits of its byte, the high one above the low one. It is what ISPF calls <code>HEX ON</code>. For example, the <code>A</code> of EBCDIC is <code>C1</code>, so it has a <code>C</code> under it and then a <code>1</code>. The ruler above counts the columns, from 1.</p>
+
+<h2 id="length">The length of the record</h2>
+<p>The status bar has it. Its menu has the usual lengths, and <strong>Other…</strong> takes any one up to 32,760. Hex remembers it for each file. When the length is wrong, the columns lean to one side.</p>
+<p>The menu says how many records there are. If the last one is not whole, the length may be another, or the file may be incomplete.</p>
+
+<h2>The cursor</h2>
+<p>The status bar tells its record, its column and its offset. Selecting the bytes of a packed field shows its value as COMP-3 too. Records do not fold in a narrow window: they scroll sideways.</p>

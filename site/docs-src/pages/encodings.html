@@ -1,0 +1,53 @@
+title: Encodings
+description: The 20 encodings of Hex, how to choose one, and how it notices EBCDIC.
+---
+<h1>Encodings</h1>
+<p class="lead">The encoding decides which character each byte is. It changes the text, the colors, the search and the byte order, and never the bytes.</p>
+
+<div class="shot">
+    <img class="light" src="../img/encodings-light.webp" width="1800" height="1125" loading="lazy"
+        alt="The menu of encodings, each one with the bytes at the cursor read in it.">
+    <img class="dark" src="../img/encodings-dark.webp" width="1800" height="1125" loading="lazy"
+        alt="The menu of encodings, each one with the bytes at the cursor read in it.">
+</div>
+
+<h2 id="choosing">Choosing one</h2>
+<p>The button over the text opens the menu, and so does <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>E</kbd>. Each row shows the bytes at the cursor read in that encoding: with the cursor on a word, the right one can be read. Typing filters by number, country or name.</p>
+<p><kbd>Ctrl</kbd> <kbd>E</kbd> changes between EBCDIC and the other encoding, both chosen in <a href="settings.html#text">the settings</a>.</p>
+
+<h2 id="opening">When a file opens</h2>
+<ol>
+    <li>With a byte order mark (BOM), it opens as UTF-8 or UTF-16.</li>
+    <li>Without it, it opens in the encoding of the settings, ASCII at first.</li>
+    <li>If its first bytes look like EBCDIC, a notice offers to read it so. Nothing changes until its button is clicked.</li>
+</ol>
+
+<h2 id="list">The list</h2>
+<div class="table"><table>
+    <thead><tr><th>Encoding</th><th>Group</th><th>Where it is used</th></tr></thead>
+    <tbody>
+        <tr><td>ASCII</td><td>Most common</td><td>From 00 to 7F. The rest is out of the table.</td></tr>
+        <tr><td>UTF-8</td><td>Most common</td><td>The usual one on Linux and on the web.</td></tr>
+        <tr><td>UTF-16 LE</td><td>Most common</td><td>Windows and Java.</td></tr>
+        <tr><td>UTF-16 BE</td><td>Most common</td><td></td></tr>
+        <tr><td>Windows-1252</td><td>Most common</td><td>Western Europe.</td></tr>
+        <tr><td>ISO 8859-1</td><td>Most common</td><td>Latin 1.</td></tr>
+        <tr><td>EBCDIC 1145</td><td>EBCDIC</td><td>Spain, with €.</td></tr>
+        <tr><td>EBCDIC 037</td><td>EBCDIC</td><td>United States.</td></tr>
+        <tr><td>EBCDIC 500</td><td>EBCDIC</td><td>International.</td></tr>
+        <tr><td>EBCDIC 1047</td><td>EBCDIC</td><td>z/OS Unix.</td></tr>
+        <tr><td>EBCDIC 273</td><td>EBCDIC</td><td>Germany.</td></tr>
+        <tr><td>EBCDIC 280</td><td>EBCDIC</td><td>Italy.</td></tr>
+        <tr><td>EBCDIC 297</td><td>EBCDIC</td><td>France.</td></tr>
+        <tr><td>EBCDIC 285</td><td>EBCDIC</td><td>United Kingdom.</td></tr>
+        <tr><td>ISO 8859-15</td><td>Others</td><td>Latin 9, with €.</td></tr>
+        <tr><td>Windows-1250</td><td>Others</td><td>Central Europe.</td></tr>
+        <tr><td>Windows-1251</td><td>Others</td><td>Cyrillic.</td></tr>
+        <tr><td>DOS 437</td><td>Others</td><td>United States.</td></tr>
+        <tr><td>DOS 850</td><td>Others</td><td>Western Europe.</td></tr>
+        <tr><td>Mac Roman</td><td>Others</td><td>Old Mac.</td></tr>
+    </tbody>
+</table></div>
+
+<h2 id="letters">Letters that change between pages</h2>
+<p>In every page of EBCDIC the letters from A to Z and the digits are the same. The accents, <code>ñ</code> and signs such as <code>[</code>, <code>#</code> or <code>@</code> are not. If a text reads well except for those, the file is from another country.</p>

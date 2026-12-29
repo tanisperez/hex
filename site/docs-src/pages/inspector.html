@@ -1,0 +1,32 @@
+title: Inspector
+description: What the bytes at the cursor are worth: integers, floats, dates, COMP-3 and zoned numbers.
+---
+<h1>Inspector</h1>
+<p class="lead">The panel at the right tells what the bytes from the cursor are worth. <kbd>F4</kbd> shows and hides it.</p>
+
+<div class="table"><table>
+    <thead><tr><th>Value</th><th>What it reads</th></tr></thead>
+    <tbody>
+        <tr><td>Binary, Character</td><td>The byte at the cursor. With UTF, the whole character and its code point.</td></tr>
+        <tr><td>Int8 to UInt64</td><td>1, 2, 4 or 8 bytes, with and without sign.</td></tr>
+        <tr><td>Float32, Float64</td><td>4 or 8 bytes, IEEE 754.</td></tr>
+        <tr><td>IBM float</td><td>4 bytes, the floating point of the mainframes before IEEE.</td></tr>
+        <tr><td>COMP-3</td><td>The selection as a packed decimal: two digits in each byte, and the sign at the end.</td></tr>
+        <tr><td>Zoned</td><td>The selection as a zoned decimal: one digit in each byte, and the sign in the last one.</td></tr>
+        <tr><td>Unix, 32 bits</td><td>4 bytes as seconds since 1970, in UTC.</td></tr>
+    </tbody>
+</table></div>
+<p>A value that the bytes cannot be says <strong>not valid</strong>. For example, a COMP-3 needs a digit in every half byte, and a sign in the last one.</p>
+
+<h2 id="copy">Copying a value</h2>
+<p>A click on a value copies it, without the separators of thousands.</p>
+
+<h2 id="order">Byte order</h2>
+<p>The button of the panel changes between little and big endian, and so does <kbd>Ctrl</kbd> <kbd>B</kbd>. At first it is big endian with EBCDIC, as in a mainframe, and little endian with the rest. <a href="settings.html#text">The settings</a> can fix one.</p>
+
+<h2 id="mainframe">An example with COMP-3</h2>
+<ol>
+    <li>A field <code>PIC S9(5)V99 COMP-3</code> takes 4 bytes. In the file they are <code>00 42 89 3C</code>.</li>
+    <li>Selecting the four bytes shows <strong>42,893</strong>.</li>
+    <li>The <code>V</code> of the field is not in the file: the amount is 428.93.</li>
+</ol>

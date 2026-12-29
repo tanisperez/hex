@@ -1,0 +1,13 @@
+{
+    "name": "Hex",
+    "short_name": "Hex",
+    "description": "A light, native, open source hex viewer for Linux and Windows.",
+    "start_url": "/",
+    "display": "browser",
+    "icons": [
+        { "src": "/img/icon-512.png", "sizes": "512x512", "type": "image/png" },
+        { "src": "/img/logo.svg", "sizes": "any", "type": "image/svg+xml" }
+    ],
+    "theme_color": "#a8500a",
+    "background_color": "#fcfcfd"
+}

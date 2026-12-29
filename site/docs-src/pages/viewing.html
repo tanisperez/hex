@@ -1,0 +1,32 @@
+title: The bytes
+description: What each part of the window shows, how to move and how to select.
+---
+<h1>The bytes</h1>
+<p class="lead">Each row has the offset of its first byte, the bytes in hexadecimal and the same bytes as text.</p>
+
+<h2 id="colors">Colors</h2>
+<div class="table"><table>
+    <thead><tr><th>Color</th><th>What it is</th></tr></thead>
+    <tbody>
+        <tr><td>The one of the text</td><td>ASCII letters, digits and signs.</td></tr>
+        <tr><td>Orange</td><td>Accents and symbols, and the bytes that are nothing in the encoding.</td></tr>
+        <tr><td>Blue</td><td>Control codes.</td></tr>
+        <tr><td>Gray</td><td>Filler: <code>00</code> and spaces.</td></tr>
+    </tbody>
+</table></div>
+<p>What a byte is depends on <a href="encodings.html">the encoding</a>: <code>40</code> is a space in EBCDIC and <code>@</code> in ASCII. A byte without a character shows as a dot in the text.</p>
+
+<h2 id="rows">Bytes per row</h2>
+<p>The status bar chooses 8, 16, 24, 32 or as many as fit. In a window without room for them there are fewer. <kbd>Ctrl</kbd> with the wheel, or with <kbd>+</kbd> and <kbd>-</kbd>, changes the size of the letters.</p>
+
+<h2 id="moving">Moving</h2>
+<p>The arrows move the cursor, <kbd>Home</kbd> and <kbd>End</kbd> go to the ends of the row, and with <kbd>Ctrl</kbd> to the ends of the file. <kbd>Tab</kbd> changes between the bytes and the text: the side with the cursor is the solid one.</p>
+
+<h2 id="selecting">Selecting</h2>
+<p>By dragging, with <kbd>Shift</kbd> and a click, or with <kbd>Shift</kbd> and the keys that move. <kbd>Ctrl</kbd> <kbd>A</kbd> selects the whole file. The status bar says how many bytes there are.</p>
+
+<h2 id="map">The map</h2>
+<p>The strip at the right is the whole file, from top to bottom. Each part has the color of what it has the most. It is also the scrollbar: a click goes there and dragging moves. With <a href="finding.html">a search</a>, its marks are the results. <a href="settings.html#view">The settings</a> can leave only the scrollbar.</p>
+
+<h2 id="changes">When the file changes</h2>
+<p>If another program changes the file, a notice says so when Hex gets the focus. What is on screen is the previous version until <kbd>F5</kbd> reloads it.</p>

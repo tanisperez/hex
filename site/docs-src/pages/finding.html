@@ -1,0 +1,37 @@
+title: Find and go to
+description: Finding a text, some bytes or a number, and going to an offset.
+---
+<h1>Find and go to</h1>
+<p class="lead"><kbd>Ctrl</kbd> <kbd>F</kbd> finds something in the whole file. <kbd>Ctrl</kbd> <kbd>G</kbd> goes to a place.</p>
+
+<div class="shot">
+    <img class="light" src="../img/find-light.webp" width="1800" height="1125" loading="lazy"
+        alt="A search for LUGO in a file in EBCDIC, with its results marked in the bytes, in the map and in a list.">
+    <img class="dark" src="../img/find-dark.webp" width="1800" height="1125" loading="lazy"
+        alt="A search for LUGO in a file in EBCDIC, with its results marked in the bytes, in the map and in a list.">
+</div>
+
+<h2 id="find">Find</h2>
+<div class="table"><table>
+    <thead><tr><th>Kind</th><th>What to write</th><th>For example</th></tr></thead>
+    <tbody>
+        <tr><td>Text</td><td>The text, with the same capital letters. It is found in the encoding of the file.</td><td><code>LUGO</code> is <code>D3 E4 C7 D6</code> in EBCDIC</td></tr>
+        <tr><td>Hex</td><td>Pairs of digits, together or apart.</td><td><code>C3 D6</code>, <code>c3d6</code>, <code>0xC3, 0xD6</code></td></tr>
+        <tr><td>Number</td><td>An integer. It is found in the byte order of <a href="inspector.html#order">the inspector</a>, in the 2, 4 or 8 bytes it needs.</td><td><code>1000</code></td></tr>
+    </tbody>
+</table></div>
+<p>The bar says which bytes it finds. <kbd>F3</kbd> and <kbd>Shift</kbd> <kbd>F3</kbd> go to the next result and to the one before, and after the last one comes the first. The list has every result with the text around it, up to 10,000.</p>
+<p>To find the bytes that are selected, the right button has <strong>Find these bytes</strong>.</p>
+
+<h2 id="go-to">Go to an offset</h2>
+<div class="table"><table>
+    <thead><tr><th>Written</th><th>Where it goes</th></tr></thead>
+    <tbody>
+        <tr><td><code>0x1A0</code> or <code>1A0h</code></td><td>To an offset in hexadecimal.</td></tr>
+        <tr><td><code>416</code></td><td>To an offset in decimal.</td></tr>
+        <tr><td><code>1A0</code></td><td>With a letter from A to F it is hexadecimal.</td></tr>
+        <tr><td><code>+64</code>, <code>-16</code></td><td>Forward and back from the cursor.</td></tr>
+        <tr><td><code>end</code>, <code>end-80</code></td><td>To the last byte, or 80 bytes before the end.</td></tr>
+    </tbody>
+</table></div>
+<p>While it is written, the dialog says the offset in decimal, and its record and column.</p>

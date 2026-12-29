@@ -1,0 +1,36 @@
+title: Copy, save and compare
+description: Copying the bytes in five ways, saving them to a file, and the checksums.
+---
+<h1>Copy, save and compare</h1>
+<p class="lead">The right button over the bytes has everything that can be done with the selection. Without one, it is the byte at the cursor.</p>
+
+<h2 id="copy">Copy</h2>
+<div class="table"><table>
+    <thead><tr><th>As</th><th>What it copies</th></tr></thead>
+    <tbody>
+        <tr><td>Hexadecimal, <kbd>Ctrl</kbd> <kbd>C</kbd></td><td><code>C3 D6 D9 E4</code></td></tr>
+        <tr><td>Text, <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>C</kbd></td><td><code>CORU</code>, read in the encoding of the file</td></tr>
+        <tr><td>Base64</td><td><code>w9bZ5A==</code></td></tr>
+        <tr><td>C array</td><td><code>unsigned char data[4] = { … };</code></td></tr>
+        <tr><td>Rust array</td><td><code>const DATA: [u8; 4] = [ … ];</code></td></tr>
+    </tbody>
+</table></div>
+<p><strong>Copy the offset</strong> copies where the selection starts. Up to 16 MB can be copied.</p>
+
+<h2 id="save">Save the selection</h2>
+<p><strong>Save the selection to a file</strong> writes the bytes as they are, with no limit of size. It works to take an image out of a larger file, for example. Hex never writes over the file that is open.</p>
+
+<h2 id="information">Information of the file</h2>
+<div class="shot">
+    <img class="light" src="../img/information-light.webp" width="1800" height="1125" loading="lazy"
+        alt="The information of a file: its checksums, how often each byte appears and its entropy.">
+    <img class="dark" src="../img/information-dark.webp" width="1800" height="1125" loading="lazy"
+        alt="The information of a file: its checksums, how often each byte appears and its entropy.">
+</div>
+<p><kbd>Ctrl</kbd> <kbd>I</kbd> reads the whole file and shows:</p>
+<ul>
+    <li><strong>CRC-32, MD5, SHA-1 and SHA-256.</strong> Two files with the same SHA-256 are the same. MD5 and SHA-1 are there to compare with old lists, not to trust them.</li>
+    <li><strong>How often each byte appears</strong>, on a logarithmic scale. The pointer over a bar says how many times.</li>
+    <li><strong>Entropy</strong>, from 0 to 8 bits. Near 8 the file is compressed or encrypted. A text is between 4 and 5.</li>
+</ul>
+<p>Closing the dialog stops the reading.</p>

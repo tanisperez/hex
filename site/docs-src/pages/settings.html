@@ -1,0 +1,62 @@
+title: Settings
+description: Every setting of Hex, its default, and the settings.toml file.
+---
+<h1>Settings</h1>
+<p class="lead"><kbd>Ctrl</kbd> <kbd>,</kbd> opens the settings. Every change applies at once and is saved to <code>settings.toml</code>. <strong>Reset</strong> restores the defaults.</p>
+
+<div class="shot">
+    <img class="light" src="../img/settings-light.webp" width="1800" height="1125" loading="lazy" alt="The settings of the view: the bytes per row, their groups, the offsets and the colors.">
+    <img class="dark" src="../img/settings-dark.webp" width="1800" height="1125" loading="lazy" alt="The settings of the view: the bytes per row, their groups, the offsets and the colors.">
+</div>
+
+<h2 id="appearance">Appearance</h2>
+<div class="table"><table>
+    <thead><tr><th>Setting</th><th>Default</th><th>What it does</th><th>Key in the file</th></tr></thead>
+    <tbody>
+        <tr><td>Mode</td><td>System</td><td>Light, dark, or the one of the system.</td><td><code>theme</code>: <code>system</code>, <code>light</code>, <code>dark</code></td></tr>
+        <tr><td>Color theme</td><td>Graphite</td><td>Blue Moon, Indigo or Graphite. The grays of Graphite leave the color to the bytes.</td><td><code>color_theme</code>: <code>blue_moon</code>, <code>indigo</code>, <code>graphite</code></td></tr>
+        <tr><td>Language</td><td>Automatic</td><td>English, Spanish, Galician or Italian.</td><td><code>language</code>: <code>auto</code>, <code>en</code>, <code>es</code>, <code>gl</code>, <code>it</code></td></tr>
+        <tr><td>Font</td><td>Geist</td><td>Any font of the system.</td><td><code>ui_font</code></td></tr>
+        <tr><td>Font size</td><td>13</td><td>From 11 to 16.</td><td><code>ui_font_size</code></td></tr>
+        <tr><td>Rounded corners in the window</td><td>On</td><td>Linux only.</td><td><code>rounded_corners</code></td></tr>
+    </tbody>
+</table></div>
+
+<h2 id="view">View</h2>
+<div class="table"><table>
+    <thead><tr><th>Setting</th><th>Default</th><th>What it does</th><th>Key in the file</th></tr></thead>
+    <tbody>
+        <tr><td>Bytes per row</td><td>16</td><td>With Automatic, as many as fit, by eights.</td><td><code>columns</code>: <code>8</code>, <code>16</code>, <code>24</code>, <code>32</code>, <code>auto</code></td></tr>
+        <tr><td>Space between groups</td><td>8</td><td>A larger gap every so many bytes.</td><td><code>grouping</code>: <code>4</code>, <code>8</code>, <code>none</code></td></tr>
+        <tr><td>Offset</td><td>Hexadecimal</td><td>How the position of each row is written.</td><td><code>offsets</code>: <code>hex</code>, <code>decimal</code></td></tr>
+        <tr><td>Color the bytes</td><td>On</td><td><a href="viewing.html#colors">Each kind of byte</a> in its color.</td><td><code>color_bytes</code></td></tr>
+        <tr><td>Map of the file</td><td>On</td><td>Without it, <a href="viewing.html#map">the strip</a> is only a scrollbar.</td><td><code>show_map</code></td></tr>
+        <tr><td>Digits from A to F in capital letters</td><td>On</td><td>Also when copying as hexadecimal.</td><td><code>uppercase</code></td></tr>
+        <tr><td>Size of the bytes</td><td>14</td><td>From 10 to 24.</td><td><code>hex_font_size</code></td></tr>
+    </tbody>
+</table></div>
+
+<h2 id="text">Text</h2>
+<div class="table"><table>
+    <thead><tr><th>Setting</th><th>Default</th><th>What it does</th><th>Key in the file</th></tr></thead>
+    <tbody>
+        <tr><td>When a file opens</td><td>Detect</td><td><a href="encodings.html#opening">Detect</a> follows the BOM and warns about EBCDIC. The others always open in one encoding.</td><td><code>open_as</code>: <code>detect</code>, <code>encoding</code>, <code>ebcdic</code></td></tr>
+        <tr><td>Preferred EBCDIC page</td><td>1145</td><td>The one of <kbd>Ctrl</kbd> <kbd>E</kbd> and of the notice.</td><td><code>ebcdic</code>: <code>ibm1145</code>, <code>ibm037</code>…</td></tr>
+        <tr><td>Encoding of the rest</td><td>ASCII</td><td>The one of the files that are not EBCDIC.</td><td><code>encoding</code>: <code>ascii</code>, <code>utf-8</code>…</td></tr>
+        <tr><td>Byte order</td><td>Automatic</td><td>Big endian with EBCDIC and little endian with the rest.</td><td><code>byte_order</code>: <code>auto</code>, <code>little</code>, <code>big</code></td></tr>
+        <tr><td>Record length</td><td>80</td><td>The first one of <a href="records.html">the records</a>. Then the one of each file is remembered.</td><td><code>record_length</code></td></tr>
+    </tbody>
+</table></div>
+
+<h2 id="about">About</h2>
+<p>The version and, in the copies that <a href="installation.html#updates">update themselves</a>, the check for a new one (<code>check_updates</code>, on).</p>
+
+<h2>Only in the file</h2>
+<div class="table"><table>
+    <thead><tr><th>Key</th><th>What it does</th></tr></thead>
+    <tbody>
+        <tr><td><code>show_inspector</code></td><td>Shows <a href="inspector.html">the inspector</a>. <kbd>F4</kbd> changes it.</td></tr>
+        <tr><td><code>log_level</code></td><td>How much goes to the <a href="command-line.html#log-file">log file</a>: <code>off</code>, <code>error</code>, <code>warn</code>, <code>info</code> (the default), <code>debug</code> or <code>trace</code>.</td></tr>
+    </tbody>
+</table></div>
+<p>A wrong value counts as its default, and the rest of the file is still read.</p>

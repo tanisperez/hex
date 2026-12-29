@@ -1,0 +1,27 @@
+title: Quick start
+description: From an unknown file to the value of one of its fields, in a few minutes.
+---
+<h1>Quick start</h1>
+<p class="lead">This page goes from an unknown file to the value of one of its fields. The example is <code>CUSTOMERS.DAT</code>, a file that came from a mainframe.</p>
+
+<h2>Open the file</h2>
+<p>By dropping it on the window, with <kbd>Ctrl</kbd> <kbd>O</kbd>, or with <code>hex CUSTOMERS.DAT</code>. Each file opens in its tab.</p>
+
+<h2>Read the text</h2>
+<p>The text at the right makes no sense, and a notice says that the file looks like EBCDIC. <strong>Read as EBCDIC 1145</strong> shows the names. See <a href="encodings.html">Encodings</a>.</p>
+
+<h2>See the records</h2>
+<p>The names repeat every 80 bytes. <kbd>Ctrl</kbd> <kbd>R</kbd> shows the file as records, one under another. The status bar has the length of the record, to change it. See <a href="records.html">Records</a>.</p>
+
+<h2>Find a customer</h2>
+<ol>
+    <li><kbd>Ctrl</kbd> <kbd>F</kbd> opens the search. Hex looks for the text in the encoding of the file.</li>
+    <li><kbd>F3</kbd> goes to the next result. The list at the right goes to any of them.</li>
+    <li><kbd>Esc</kbd> closes the search.</li>
+</ol>
+
+<h2>Read a number</h2>
+<p>Dragging over the bytes of a packed field selects them. The status bar and <a href="inspector.html">the inspector</a> say what they are worth as COMP-3.</p>
+
+<h2>Take it elsewhere</h2>
+<p><kbd>Ctrl</kbd> <kbd>C</kbd> copies the selection as hexadecimal and <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>C</kbd> as text. The right button has more ways. See <a href="copying.html">Copy, save and compare</a>.</p>

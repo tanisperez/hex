@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hex, a light hex viewer for Linux and Windows</title>
+    <meta name="description" content="Hex is a light, native, open source hex viewer for Linux and Windows. It opens files of any size, reads them in 20 encodings, EBCDIC among them, and never changes them.">
+    <meta name="author" content="Estanislao Pérez Nartallo">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#15161a" media="(prefers-color-scheme: dark)">
+    <link rel="canonical" href="https://hex.tanis.codes/">
+    <link rel="icon" href="favicon.ico" sizes="48x48">
+    <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="img/icon-512.png">
+    <link rel="manifest" href="site.webmanifest">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Hex">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:title" content="Hex, a light hex viewer for Linux and Windows">
+    <meta property="og:description" content="Hex is a light, native, open source hex viewer for Linux and Windows. It opens files of any size, reads them in 20 encodings, EBCDIC among them, and never changes them.">
+    <meta property="og:url" content="https://hex.tanis.codes/">
+    <meta property="og:image" content="https://hex.tanis.codes/img/og.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="The Hex window with a mainframe file read as EBCDIC 1145: the bytes, their text, and the inspector with the values at the cursor.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Hex, a light hex viewer for Linux and Windows">
+    <meta name="twitter:description" content="Hex is a light, native, open source hex viewer for Linux and Windows. It opens files of any size, reads them in 20 encodings, EBCDIC among them, and never changes them.">
+    <meta name="twitter:image" content="https://hex.tanis.codes/img/og.png">
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Hex",
+        "description": "A light, native hex viewer for Linux and Windows, with EBCDIC, records, an inspector of values, search and checksums. No accounts, no telemetry.",
+        "url": "https://hex.tanis.codes/",
+        "downloadUrl": "https://hex.tanis.codes/install.html",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Linux, Windows",
+        "image": "https://hex.tanis.codes/img/og.png",
+        "screenshot": "https://hex.tanis.codes/img/hero-light.webp",
+        "license": "https://www.apache.org/licenses/LICENSE-2.0",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "author": { "@type": "Person", "name": "Estanislao Pérez Nartallo", "url": "https://tanis.codes" },
+        "sameAs": ["https://github.com/tanisperez/hex"]
+    }
+    </script>
+    <link rel="preload" href="fonts/Geist-Regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/Geist-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/theme.js"></script>
+</head>
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="site-header">
+        <div class="wrap">
+            <a class="brand" href="./">
+                <img src="img/logo.svg" alt="" width="28" height="28">
+                Hex
+            </a>
+            <nav class="nav" aria-label="Main">
+                <a class="nav-wide" href="./#features">Features</a>
+                <a href="install.html">Download</a>
+                <a href="docs/">Docs</a>
+                <a class="nav-github" href="https://github.com/tanisperez/hex" aria-label="Hex on GitHub">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+                    <span>GitHub</span>
+                </a>
+                <button class="theme-toggle" type="button" aria-label="Dark theme" title="Switch between light and dark">
+                    <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                    <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main">
+        <section class="hero">
+            <div class="wrap">
+                <span class="eyebrow"><span class="pill">Open source</span> Free for everyone, Apache-2.0</span>
+                <h1>Every byte, <span class="accent">as it is</span></h1>
+                <p class="lead">Hex is a native hex viewer for Linux and Windows. Open a file of any size, read it in 20 encodings, EBCDIC among them, and see what each value is worth. It never changes a file.</p>
+                <div class="actions">
+                    <a class="btn btn-primary" href="install.html">Download Hex</a>
+                    <a class="btn btn-secondary" href="https://github.com/tanisperez/hex">
+                        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+                        View on GitHub
+                    </a>
+                </div>
+                <p class="platforms"><span data-version hidden><a href="https://github.com/tanisperez/hex/releases/latest">Version …</a> · </span>For Linux and Windows</p>
+
+                <div class="hero-shot">
+                    <div class="shot">
+                        <img class="light" src="img/hero-light.webp" width="1800" height="1125" fetchpriority="high"
+                            alt="The Hex window with a mainframe file read as EBCDIC 1145: the bytes, their text, and the inspector with the values at the cursor.">
+                        <img class="dark" src="img/hero-dark.webp" width="1800" height="1125" fetchpriority="high"
+                            alt="The Hex window with a mainframe file read as EBCDIC 1145: the bytes, their text, and the inspector with the values at the cursor.">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="highlights" aria-label="Highlights">
+            <div class="wrap">
+                <ul>
+                    <li><strong>Native, not a browser</strong><span>Written in Rust on gpui, the GPU accelerated UI framework behind the Zed editor.</span></li>
+                    <li><strong>Any size, at once</strong><span>Only what is on screen is read. Forty gigabytes open as fast as forty bytes.</span></li>
+                    <li><strong>It only reads</strong><span>There is no way to change a file by accident, because there is no way to change it.</span></li>
+                    <li><strong>Yours to keep</strong><span>Open source under Apache-2.0. No account, no telemetry, your files stay on your computer.</span></li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="section" id="features">
+            <div class="wrap">
+                <div class="section-head">
+                    <span class="kicker">Features</span>
+                    <h2>From the byte to what it means</h2>
+                    <p>The digits are only the start. Hex helps to read what they say.</p>
+                </div>
+
+                <div class="features">
+                    <article class="feature">
+                        <div class="copy">
+                            <h3>It speaks EBCDIC too</h3>
+                            <div class="text">
+                                <p>A file that looks like EBCDIC is noticed, and <kbd>Ctrl</kbd> <kbd>E</kbd> changes to it and back. The menu of encodings shows the same bytes read in each one, so the right one stands out.</p>
+                                <ul class="checks">
+                                    <li>ASCII, UTF-8, UTF-16, Windows-1252 and ISO 8859</li>
+                                    <li>1145, 037, 500, 1047 and four more of EBCDIC</li>
+                                    <li>DOS, Mac, Cyrillic and Central European pages</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="shot">
+                            <img class="light" src="img/encodings-light.webp" width="1800" height="1125" loading="lazy"
+                                alt="The menu of encodings, each one with the bytes at the cursor read in it.">
+                            <img class="dark" src="img/encodings-dark.webp" width="1800" height="1125" loading="lazy"
+                                alt="The menu of encodings, each one with the bytes at the cursor read in it.">
+                        </div>
+                    </article>
+
+                    <article class="feature">
+                        <div class="copy">
+                            <h3>One record under another</h3>
+                            <div class="text">
+                                <p>Files from a mainframe have no line breaks. <kbd>Ctrl</kbd> <kbd>R</kbd> shows them as records, with a ruler above and the two digits of each byte under its character.</p>
+                                <ul class="checks">
+                                    <li>Any length, remembered for each file</li>
+                                    <li>The record and the column of the cursor, always in sight</li>
+                                    <li>The value of a COMP-3 number, just by selecting it</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="shot">
+                            <img class="light" src="img/records-light.webp" width="1800" height="1125" loading="lazy"
+                                alt="The same file as records of 80 bytes, with the two digits of each byte under its character.">
+                            <img class="dark" src="img/records-dark.webp" width="1800" height="1125" loading="lazy"
+                                alt="The same file as records of 80 bytes, with the two digits of each byte under its character.">
+                        </div>
+                    </article>
+
+                    <article class="feature">
+                        <div class="copy">
+                            <h3>Find it, whatever it is</h3>
+                            <div class="text">
+                                <p>A text in the encoding of the file, some bytes, or a number in the byte order you choose. The results show in the bytes, in a list and in the map of the whole file.</p>
+                                <ul class="checks">
+                                    <li>A gigabyte takes a moment, and the window never waits</li>
+                                    <li><kbd>F3</kbd> to the next one</li>
+                                    <li>Go to an offset, from the cursor or from the end</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="shot">
+                            <img class="light" src="img/find-light.webp" width="1800" height="1125" loading="lazy"
+                                alt="A search for LUGO in a file in EBCDIC, with its results marked in the bytes, in the map and in a list.">
+                            <img class="dark" src="img/find-dark.webp" width="1800" height="1125" loading="lazy"
+                                alt="A search for LUGO in a file in EBCDIC, with its results marked in the bytes, in the map and in a list.">
+                        </div>
+                    </article>
+
+                    <article class="feature">
+                        <div class="copy">
+                            <h3>What is in this file?</h3>
+                            <div class="text">
+                                <p>The checksums to compare it, how often each byte appears and its entropy, which tells a compressed or encrypted file at a glance.</p>
+                                <ul class="checks">
+                                    <li>CRC-32, MD5, SHA-1 and SHA-256 in one reading</li>
+                                    <li>Each one copied with a click</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="shot">
+                            <img class="light" src="img/information-light.webp" width="1800" height="1125" loading="lazy"
+                                alt="The information of a file: its checksums, how often each byte appears and its entropy.">
+                            <img class="dark" src="img/information-dark.webp" width="1800" height="1125" loading="lazy"
+                                alt="The information of a file: its checksums, how often each byte appears and its entropy.">
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="section section-alt" id="more">
+            <div class="wrap">
+                <div class="section-head">
+                    <span class="kicker">And more</span>
+                    <h2>The details that matter every day</h2>
+                </div>
+                <ul class="grid">
+                    <li class="card">
+                        <span class="badge">Inspector</span>
+                        <h3>What it is worth</h3>
+                        <p>Integers, floats, dates, COMP-3 and zoned numbers at the cursor, in little or big endian.</p>
+                    </li>
+                    <li class="card">
+                        <span class="badge">Map</span>
+                        <h3>The whole file in a strip</h3>
+                        <p>Text, filler and binary, each in its color. It is also the scrollbar.</p>
+                    </li>
+                    <li class="card">
+                        <span class="badge">Ctrl C</span>
+                        <h3>Paste it anywhere</h3>
+                        <p>As hexadecimal, as text, as Base64, or as an array of C or Rust.</p>
+                    </li>
+                    <li class="card">
+                        <span class="badge">Terminal</span>
+                        <h3>From the command line</h3>
+                        <p><code>hex data.bin</code>, or several files, each one in its tab.</p>
+                    </li>
+                    <li class="card">
+                        <span class="badge">F5</span>
+                        <h3>It changed on the disk?</h3>
+                        <p>A notice says so, and what you were looking at stays until you reload.</p>
+                    </li>
+                    <li class="card">
+                        <span class="badge">Ctrl ,</span>
+                        <h3>Three themes</h3>
+                        <p>Graphite, Blue Moon and Indigo, light and dark. In English, Spanish, Galician and Italian.</p>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="cta">
+            <div class="wrap">
+                <div class="cta-box">
+                    <img src="img/logo.svg" alt="" width="64" height="64">
+                    <h2>Give Hex a try</h2>
+                    <p>Free and open source, for Linux and Windows. No account needed, just download it and open a file.</p>
+                    <div class="actions">
+                        <a class="btn btn-primary" href="install.html">Download Hex</a>
+                        <a class="btn btn-secondary" href="docs/">Read the docs</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="wrap">
+            <span>Hex is open source under the Apache License 2.0.</span>
+            <nav aria-label="Footer">
+                <a href="https://github.com/tanisperez/hex">GitHub</a>
+                <a href="https://github.com/tanisperez/hex/releases">Releases</a>
+                <a href="https://github.com/tanisperez/hex/issues">Report an issue</a>
+                <a href="https://tanis.codes">tanis.codes</a>
+            </nav>
+        </div>
+    </footer>
+</body>
+</html>

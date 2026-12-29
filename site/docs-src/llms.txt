@@ -1,0 +1,21 @@
+# Hex
+
+> Hex is a light, native, open source hex viewer for Linux and Windows. It opens files of any size, reads them in 20 encodings, EBCDIC among them, and never changes them. It shows files as records, finds texts, bytes and numbers, tells the value of the bytes at the cursor (integers, floats, dates, COMP-3 and zoned numbers) and calculates checksums. No account, no telemetry.
+
+Hex is written in Rust on gpui, the GPU accelerated UI framework of the Zed editor. The command is `hex`. There is no version for macOS.
+
+## Website
+
+- [Home](https://hex.tanis.codes/): features and screenshots.
+- [Download](https://hex.tanis.codes/install.html): the Linux install script and binary, and the Windows installer and portable zip.
+
+## Documentation
+
+$docs
+
+## Project
+
+- [Source code on GitHub](https://github.com/tanisperez/hex): the README covers building from source.
+- [Releases](https://github.com/tanisperez/hex/releases): every download, with SHA-256 checksums.
+- [Issues](https://github.com/tanisperez/hex/issues): bug reports and feature requests.
+- [Architecture](https://github.com/tanisperez/hex/blob/main/docs/architecture.md): the crates and how a file is read.

@@ -1,0 +1,29 @@
+title: Troubleshooting
+description: What to do when a file does not open, its text makes no sense, or Hex does not start.
+---
+<h1>Troubleshooting</h1>
+<p class="lead">Most problems leave a trace in the <a href="command-line.html#log-file">log file</a>. This shows more detail:</p>
+```shell
+$ HEX_LOG=debug hex
+```
+
+<h2>A file cannot be read</h2>
+<p>The window says why. The usual reason is the permissions: the disks of <code>/dev</code>, for example, only open for an administrator. A folder, a pipe or a device without an end are not files with bytes to show.</p>
+
+<h2>The text makes no sense</h2>
+<p>The file is in another <a href="encodings.html">encoding</a>, or it is not text. The menu of encodings shows the same bytes read in each one.</p>
+
+<h2>Only the accents are wrong</h2>
+<p>It is another page of the same family. See <a href="encodings.html#letters">the letters that change</a>.</p>
+
+<h2>A text that is there is not found</h2>
+<p>The search looks for it in the encoding on screen, with the same capital letters. A text in UTF-16 is not found while the file is read as ASCII.</p>
+
+<h2>The file is shorter than when it was opened</h2>
+<p>Another program cut it. <kbd>F5</kbd> reads it again.</p>
+
+<h2>Hex does not start on Linux</h2>
+<p>It needs a Wayland or X11 session and a graphics driver with Vulkan. Running <code>hex</code> from a terminal shows the error.</p>
+
+<h2>Reporting a problem</h2>
+<p>With an issue on <a href="https://github.com/tanisperez/hex/issues">GitHub</a> that has the system, the version (<code>hex --version</code>) and the end of the log file.</p>
