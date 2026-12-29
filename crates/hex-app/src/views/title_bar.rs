@@ -6,16 +6,17 @@ use gpui_kit::component::*;
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 use rust_i18n::t;
-use telaio_ui::components::{SegmentedControl, SegmentedItem};
+use telaio_ui::components::{
+    SegmentedControl, SegmentedItem, no_drag, title_button, vertical_divider,
+};
 
 use crate::actions::*;
 use crate::theme::PaletteExt;
-use crate::theme::metrics::{LOGO_SIZE, RADIUS_MD, TITLE_BAR_HEIGHT, TITLE_BUTTON};
+use crate::theme::metrics::{LOGO_SIZE, RADIUS_MD, TITLE_BAR_HEIGHT, TITLE_BUTTON_SIZE};
 
 use super::keys::with_hint;
 use super::logo::logo;
 use super::root::AppView;
-use super::widgets::{divider, no_drag, title_button};
 
 /// As telaio's icon buttons beside it.
 const DISABLED: f32 = 0.45;
@@ -30,7 +31,7 @@ impl AppView {
         let bytes = self.has_bytes();
         let open = Button::new("title-open")
             .ghost()
-            .h(px(TITLE_BUTTON))
+            .h(px(TITLE_BUTTON_SIZE))
             .px_2()
             .rounded(px(RADIUS_MD - 2.0))
             .text_color(palette.fg)
@@ -50,7 +51,7 @@ impl AppView {
             .is_some_and(|document| document.is_dirty() && document.busy.is_none());
         let save = Button::new("title-save")
             .ghost()
-            .h(px(TITLE_BUTTON))
+            .h(px(TITLE_BUTTON_SIZE))
             .px_2()
             .rounded(px(RADIUS_MD - 2.0))
             .text_color(palette.fg)
@@ -88,7 +89,7 @@ impl AppView {
                             .font_weight(FontWeight::SEMIBOLD)
                             .child(hex_cli::IDENTITY.name),
                     )
-                    .child(divider(16.0, &palette).ml(px(8.0)).mr(px(4.0)))
+                    .child(vertical_divider(16.0, &palette).ml(px(8.0)).mr(px(4.0)))
                     .child(no_drag(open))
                     .when(editable, |bar| {
                         bar.child(no_drag(save))

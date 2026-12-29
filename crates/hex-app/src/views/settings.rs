@@ -8,9 +8,10 @@ use gpui_kit::*;
 use hex_core::Encoding;
 use rust_i18n::t;
 use telaio_ui::components::{
-    GhostButton, LabeledRow, NumberStepper, SearchableSelect, SecondaryButton, SectionHeading,
-    SegmentedControl, SegmentedItem, SelectHandle, SelectOption, SettingsCategory, SettingsLayout,
-    ThemeCard, ThemePicker, on_pick, pick, select_state, set_options, settings_dialog, switch_halo,
+    GhostButton, LabeledRow, NumberStepper, SearchableSelect, SecondaryButton, SegmentedControl,
+    SegmentedItem, SelectHandle, SelectOption, SettingsCategory, SettingsLayout, ThemeCard,
+    ThemePicker, on_pick, pick, select_state, set_options, settings_dialog, settings_section,
+    switch_halo,
 };
 use telaio_ui::fonts::font_options;
 
@@ -332,7 +333,7 @@ impl AppView {
             .step(UI_FONT_SIZE_STEP)
             .range(*UI_FONT_SIZE_RANGE.start(), *UI_FONT_SIZE_RANGE.end())
             .format(|value| format!("{value} px"));
-        let mut rows = section(None);
+        let mut rows = settings_section(None);
         if let Some(selects) = &self.settings_page.selects {
             rows = rows
                 .child(
@@ -358,10 +359,10 @@ impl AppView {
             ));
         }
         vec![
-            section(Some(t!("settings.mode").into()))
+            settings_section(Some(t!("settings.mode").into()))
                 .child(h_flex().gap(px(12.0)).children(cards))
                 .into_any_element(),
-            section(Some(t!("settings.color_theme").into()))
+            settings_section(Some(t!("settings.color_theme").into()))
                 .child(picker)
                 .into_any_element(),
             rows.into_any_element(),
@@ -441,7 +442,7 @@ impl AppView {
                 }),
             );
         vec![
-            section(None)
+            settings_section(None)
                 .child(
                     LabeledRow::new(t!("settings.columns"), columns)
                         .description(t!("settings.columns_detail")),
@@ -514,7 +515,7 @@ impl AppView {
             .step(1.0)
             .range(*RECORD_LENGTH_RANGE.start(), *RECORD_LENGTH_RANGE.end())
             .format(|value| format!("{value}"));
-        let mut rows = section(None).child(
+        let mut rows = settings_section(None).child(
             LabeledRow::new(t!("settings.open_as"), open_as)
                 .description(t!("settings.open_as_detail")),
         );
@@ -570,7 +571,7 @@ impl AppView {
             cx,
         );
         vec![
-            section(None)
+            settings_section(None)
                 .child(
                     LabeledRow::new(t!("settings.edit_mode"), mode)
                         .description(t!("settings.edit_mode_detail")),
@@ -601,7 +602,7 @@ impl AppView {
 
     fn shortcut_sections(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
         vec![
-            section(None)
+            settings_section(None)
                 .child(
                     LabeledRow::new(
                         t!("action.shortcuts"),
@@ -638,7 +639,7 @@ impl AppView {
                 .icon(IconName::RefreshCw)
                 .on_click(cx.listener(|view, _, window, cx| view.check_for_updates(window, cx)));
             sections.push(
-                section(Some(t!("about.updates").into()))
+                settings_section(Some(t!("about.updates").into()))
                     .child(LabeledRow::new(t!("about.check"), check))
                     .child(LabeledRow::new(t!("about.look"), now))
                     .into_any_element(),
@@ -714,12 +715,6 @@ impl AppView {
                 )
             })
     }
-}
-
-fn section(title: Option<SharedString>) -> Div {
-    v_flex()
-        .gap(px(14.0))
-        .children(title.map(SectionHeading::new))
 }
 
 fn language_key(choice: LanguageChoice) -> &'static str {

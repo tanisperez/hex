@@ -8,6 +8,7 @@ use gpui_kit::*;
 use hex_core::layout::{Layout, Selection};
 use hex_core::{ByteOrder, Change, Class, Counts, Encoding, Map, Text};
 use hex_file::{Buffer, Running, Snapshot};
+use telaio_ui::components::PaintedAcross;
 
 use crate::state::geometry::Side;
 use crate::state::pages::Piece;
@@ -15,7 +16,6 @@ use crate::state::settings::OrderChoice;
 use crate::state::typing::{Half, Mode, Target};
 
 use super::find::Search;
-use super::scrollbars::Across;
 
 /// How many bytes the values of the inspector may need before and after the cursor.
 const NEAR_BEFORE: u64 = 40;
@@ -78,7 +78,7 @@ pub(super) struct Document {
     /// The bytes that each row had when [`Self::top`] was set.
     pub per_row: u64,
     /// How far the bytes are moved to the left.
-    pub across: Across,
+    pub across: PaintedAcross,
     /// The bytes around what is on screen.
     pub piece: Piece,
     pub reading: Option<(Range<u64>, Task<()>)>,
@@ -110,7 +110,7 @@ impl Document {
             busy: None,
             top: 0.0,
             per_row: 0,
-            across: Across::default(),
+            across: PaintedAcross::default(),
             piece: Piece::default(),
             reading: None,
             near: Piece::default(),

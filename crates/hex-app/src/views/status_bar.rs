@@ -10,7 +10,7 @@ use hex_core::{copy, number};
 use rust_i18n::t;
 use telaio_app::number::format_integer;
 use telaio_app::window::WindowCorners as _;
-use telaio_ui::components::{MenuEntries, MenuItem, rich_menu_width};
+use telaio_ui::components::{MenuEntries, MenuItem, rich_menu_width, vertical_divider};
 
 use crate::state::format;
 use crate::state::locale::plural;
@@ -25,7 +25,6 @@ use crate::theme::{Palette, PaletteExt};
 use super::document::{Busy, Work};
 use super::keys::with_hint;
 use super::root::AppView;
-use super::widgets::divider;
 
 /// The lengths of the records of a mainframe that are usual: cards, prints and blocks.
 const RECORD_LENGTHS: [u64; 9] = [80, 100, 120, 121, 132, 133, 256, 512, 1024];
@@ -90,9 +89,9 @@ impl AppView {
             false => self.render_columns(cx).into_any_element(),
         })
         .child(self.render_encoding_status(cx))
-        .child(divider(14.0, &palette).mx(px(4.0)))
+        .child(vertical_divider(14.0, &palette).mx(px(4.0)))
         .child(div().px(px(7.0)).child(size))
-        .child(divider(14.0, &palette).mx(px(4.0)))
+        .child(vertical_divider(14.0, &palette).mx(px(4.0)))
         .child(self.render_mode(cx))
         .into_any_element()
     }

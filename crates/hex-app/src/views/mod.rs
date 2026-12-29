@@ -20,13 +20,11 @@ mod opening;
 mod paint;
 mod root;
 mod saving;
-mod scrollbars;
 mod settings;
 mod shortcuts;
 mod status_bar;
 mod tabs;
 mod title_bar;
 mod update;
-mod widgets;
 
 pub use root::AppView;

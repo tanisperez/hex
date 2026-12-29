@@ -5,15 +5,10 @@ pub use telaio_ui::metrics::*;
 
 pub const TITLE_BAR_HEIGHT: f32 = 40.0;
 pub const LOGO_SIZE: f32 = 18.0;
-/// Side of an icon button of the title bar, and of its icon.
-pub const TITLE_BUTTON: f32 = 26.0;
-pub const TITLE_BUTTON_ICON: f32 = 16.0;
 
 /// The bar over the bytes, over the inspector and over the results.
 pub const HEADER_HEIGHT: f32 = 32.0;
 pub const HEADER_BUTTON_HEIGHT: f32 = 24.0;
-/// The bar that says something about the file.
-pub const NOTICE_HEIGHT: f32 = 38.0;
 pub const FIND_BAR_HEIGHT: f32 = 44.0;
 /// The row of the search with what goes in the place of the results.
 pub const REPLACE_BAR_HEIGHT: f32 = 40.0;

@@ -1,5 +1,6 @@
 //! Opening files, reading them again and what is said about them over the bytes.
 
+use std::borrow::Cow;
 use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -12,19 +13,18 @@ use gpui_kit::*;
 use hex_core::{Encoding, detect};
 use hex_file::{Buffer, FileError, Running, Snapshot, Source, sample};
 use rust_i18n::t;
-use telaio_ui::components::{EmptyState, PrimaryButton, SecondaryButton};
+use telaio_ui::components::{
+    EmptyState, InlineMessageKind, NoticeBar, PrimaryButton, SecondaryButton,
+};
 
 use crate::state::format;
 use crate::state::launch::{absolute, name_of};
 use crate::state::pages::{Piece, wanted};
 use crate::state::settings::OpenAs;
 use crate::state::typing::Mode;
-use crate::theme::PaletteExt;
-use crate::theme::metrics::NOTICE_HEIGHT;
 
 use super::document::{Content, Document, Notice};
 use super::root::AppView;
-use super::widgets::{notice_button, notice_close};
 
 /// How much of a file is looked at to know its encoding.
 const SAMPLE: usize = 64 << 10;
@@ -303,81 +303,55 @@ impl AppView {
             .into_any_element()
     }
 
-    pub(super) fn render_notice(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
-        let palette = cx.palette();
+    pub(super) fn render_notice(&self, cx: &mut Context<Self>) -> Option<impl IntoElement + use<>> {
         let document = self.document()?;
-        let mut second = None;
-        let (icon, color, background, text, button) = match document.notice? {
-            Notice::Ebcdic(share) => (
-                IconName::Info,
-                palette.accent_text,
-                palette.accent_subtle,
-                t!("notice.ebcdic", share = format::percent(share)),
-                notice_button(
-                    "notice-ebcdic",
-                    t!(
-                        "notice.read_as",
-                        encoding = self.settings.ebcdic.full_name()
-                    ),
-                    palette.accent_text,
+        let weak = cx.weak_entity();
+        // What a button of the notice does.
+        let act = move |act: fn(&mut Self, &mut Window, &mut Context<Self>)| {
+            let weak = weak.clone();
+            move |window: &mut Window, cx: &mut App| {
+                let _ = weak.update(cx, |this, cx| act(this, window, cx));
+            }
+        };
+        let bar = |kind, text: Cow<'_, str>| NoticeBar::new("notice", kind, text.into_owned());
+        let name = name_of(&document.path);
+        let notice = match document.notice? {
+            Notice::Ebcdic(share) => {
+                let encoding = self.settings.ebcdic.full_name();
+                bar(
+                    InlineMessageKind::Info,
+                    t!("notice.ebcdic", share = format::percent(share)),
                 )
-                .on_click(cx.listener(|this, _, _, cx| {
-                    this.set_encoding(this.settings.ebcdic, cx);
-                })),
-            ),
-            // Its changes and the ones of the disk cannot be together.
-            Notice::Changed if document.is_dirty() => {
-                second = Some(
-                    notice_button("notice-save-as", t!("action.save_as"), palette.fg)
-                        .on_click(cx.listener(|this, _, window, cx| this.save_as(window, cx))),
-                );
-                (
-                    IconName::TriangleAlert,
-                    palette.warning,
-                    palette.warning_subtle,
-                    t!(
-                        "notice.conflict",
-                        name = name_of(&document.path),
-                        changes = format::unsaved(document.counts())
-                    ),
-                    notice_button("notice-reload", t!("notice.lose_mine"), palette.fg)
-                        .on_click(cx.listener(|this, _, _, cx| this.reload(cx))),
+                .action(
+                    t!("notice.read_as", encoding = encoding),
+                    act(|this, _, cx| this.set_encoding(this.settings.ebcdic, cx)),
                 )
             }
-            Notice::Changed => (
-                IconName::TriangleAlert,
-                palette.warning,
-                palette.warning_subtle,
-                t!("notice.changed", name = name_of(&document.path)),
-                notice_button("notice-reload", t!("action.reload"), palette.fg)
-                    .on_click(cx.listener(|this, _, _, cx| this.reload(cx))),
-            ),
+            // Its changes and the ones of the disk cannot be together.
+            Notice::Changed if document.is_dirty() => {
+                let changes = format::unsaved(document.counts());
+                bar(
+                    InlineMessageKind::Warning,
+                    t!("notice.conflict", name = name, changes = changes),
+                )
+                .action(t!("notice.lose_mine"), act(|this, _, cx| this.reload(cx)))
+                .action(
+                    t!("action.save_as"),
+                    act(|this, window, cx| this.save_as(window, cx)),
+                )
+            }
+            Notice::Changed => bar(
+                InlineMessageKind::Warning,
+                t!("notice.changed", name = name),
+            )
+            .action(t!("action.reload"), act(|this, _, cx| this.reload(cx))),
         };
-        Some(
-            h_flex()
-                .id("notice")
-                .role(Role::Status)
-                .flex_none()
-                .min_h(px(NOTICE_HEIGHT))
-                .gap(px(10.0))
-                .pl(px(16.0))
-                .pr(px(8.0))
-                .py(px(4.0))
-                .bg(background)
-                .border_b_1()
-                .border_color(palette.border)
-                .child(Icon::new(icon).with_size(px(15.0)).text_color(color))
-                .child(div().flex_1().min_w_0().child(text.into_owned()))
-                .child(button)
-                .children(second)
-                .child(notice_close().on_click(cx.listener(|this, _, _, cx| {
-                    if let Some(document) = this.document_mut() {
-                        document.notice = None;
-                        cx.notify();
-                    }
-                })))
-                .into_any_element(),
-        )
+        Some(notice.on_close(act(|this, _, cx| {
+            if let Some(document) = this.document_mut() {
+                document.notice = None;
+                cx.notify();
+            }
+        })))
     }
 }
 

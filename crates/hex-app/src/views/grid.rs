@@ -8,6 +8,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::*;
 use rust_i18n::t;
 use telaio_ui::components::MenuArea;
+use telaio_ui::components::scrollbar::across_overlay;
 
 use crate::actions::*;
 use crate::theme::metrics::HEADER_HEIGHT;
@@ -16,7 +17,6 @@ use crate::theme::{BytePalette, PaletteExt};
 use super::document::Document;
 use super::paint::{Geometry, Painter};
 use super::root::AppView;
-use super::scrollbars::across_scrollbar;
 
 /// How far the button of the encoding goes out of the text under it, so its letters line up.
 const ENCODING_OUT: f32 = 8.0;
@@ -210,7 +210,9 @@ impl AppView {
                     .flex_1()
                     .min_h_0()
                     .child(bytes)
-                    .children(across_scrollbar(&across, &palette)),
+                    .when(across.overflows(), |rows| {
+                        rows.child(across_overlay(&across, "across", &palette))
+                    }),
             )
             .into_any_element()
     }
