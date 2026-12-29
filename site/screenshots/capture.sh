@@ -160,7 +160,7 @@ shot() {
         field 0xD3
         ;;
     find)
-        OPEN=find launch "$theme"
+        OPEN="find" launch "$theme"
         keys LUGO && sleep 1 && keys -k F3 && keys -k F3
         ;;
     encodings) OPEN=encodings launch "$theme" ;;
