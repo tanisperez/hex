@@ -1,0 +1,58 @@
+title: Edit and save
+description: Overwriting and inserting bytes, undoing, and what a save writes.
+---
+<h1>Edit and save</h1>
+<p class="lead">Typing changes the bytes. Nothing changes in the file until it is saved with <kbd>Ctrl</kbd> <kbd>S</kbd>.</p>
+
+<div class="shot">
+    <img class="light" src="../img/editing-light.webp" width="1800" height="1125" loading="lazy"
+        alt="A file with changes in green, and a COMP-3 number being written in the inspector.">
+    <img class="dark" src="../img/editing-dark.webp" width="1800" height="1125" loading="lazy"
+        alt="A file with changes in green, and a COMP-3 number being written in the inspector.">
+</div>
+
+<h2 id="modes">The three modes</h2>
+<p>The one of now is at the right of the status bar, and it is also the menu to change it. <kbd>Ins</kbd> goes from Overwrite to Insert and back.</p>
+<div class="table"><table>
+    <thead><tr><th>Mode</th><th>What is typed</th><th><kbd>Delete</kbd></th></tr></thead>
+    <tbody>
+        <tr><td>Overwrite</td><td>Takes the place of what is there. The size never changes.</td><td>Leaves <a href="settings.html#editing">the filler</a></td></tr>
+        <tr><td>Insert</td><td>Goes in at the cursor and pushes the rest.</td><td>Takes the bytes away</td></tr>
+        <tr><td>Read only</td><td>Changes nothing.</td><td>Changes nothing</td></tr>
+    </tbody>
+</table></div>
+<p>A file starts in Overwrite, because most formats have each thing in a fixed place. One without permission to write starts in Read only.</p>
+
+<h2 id="type">Typing</h2>
+<p><kbd>Tab</kbd> changes between the two sides:</p>
+<ul>
+    <li><strong>The bytes</strong> take digits from 0 to 9 and from A to F, two for each byte.</li>
+    <li><strong>The text</strong> takes any character, which is written in the encoding of the file. A notice says when the encoding does not have it.</li>
+</ul>
+<p>What has changed is in green in the bytes, in the text and in the map until it is saved, and the status bar counts it.</p>
+
+<h2 id="paste">Paste, fill and insert</h2>
+<ul>
+    <li><strong>Paste</strong>, <kbd>Ctrl</kbd> <kbd>V</kbd>: on the side of the bytes it takes pairs of digits, such as <code>C3 D6</code>. On the side of the text it writes the text, unless it was copied from Hex as bytes.</li>
+    <li><strong>Paste as text</strong>, <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>V</kbd>: it writes the text on both sides.</li>
+    <li><strong>Fill the selection</strong>, <kbd>Ctrl</kbd> <kbd>L</kbd>: it repeats some bytes or a text, or writes random bytes.</li>
+    <li><strong>Insert bytes</strong>, in the menu of the right button: as many as needed before the cursor. Only in Insert, and so is <strong>Cut</strong>.</li>
+</ul>
+<p>A value can also be written in <a href="inspector.html#write">the inspector</a>, and all the results of a search <a href="finding.html#replace">replaced</a>.</p>
+
+<h2 id="undo">Undo</h2>
+<p><kbd>Ctrl</kbd> <kbd>Z</kbd> undoes and <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>Z</kbd> does it again, without a limit. They also work after saving: undoing and saving again leaves the file as it was.</p>
+
+<h2 id="save">Save</h2>
+<p><kbd>Ctrl</kbd> <kbd>S</kbd> saves the file, and <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>S</kbd> saves it with another name.</p>
+<ul>
+    <li>When nothing has moved, only what changed is written. It takes no time in a file of any size.</li>
+    <li>When something was inserted or taken away, or more than 16 MB changed, the whole file is written again beside the first one, and takes its place at the end. It needs that much free space.</li>
+</ul>
+<p>Closing a tab or the window with changes asks first.</p>
+
+<h3 id="backup">The copy of the original</h3>
+<p>The first save after opening <code>CUSTOMERS.DAT</code> leaves the original in <code>CUSTOMERS.DAT.bak</code>. If there is one already, it stays as it is: it is the oldest. Files over 1 GB are not copied. <a href="settings.html#editing">The settings</a> turn it off.</p>
+
+<h3 id="conflict">When another program changed it</h3>
+<p>A notice says that the file has changed on the disk, and Hex does not write over it. There are two ways out: <strong>Reload and lose mine</strong>, or <strong>Save as</strong>, which keeps both.</p>

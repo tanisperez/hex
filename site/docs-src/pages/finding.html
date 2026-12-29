@@ -1,7 +1,7 @@
-title: Find and go to
-description: Finding a text, some bytes or a number, and going to an offset.
+title: Find, replace and go to
+description: Finding and replacing a text, some bytes or a number, and going to an offset.
 ---
-<h1>Find and go to</h1>
+<h1>Find, replace and go to</h1>
 <p class="lead"><kbd>Ctrl</kbd> <kbd>F</kbd> finds something in the whole file. <kbd>Ctrl</kbd> <kbd>G</kbd> goes to a place.</p>
 
 <div class="shot">
@@ -22,6 +22,14 @@ description: Finding a text, some bytes or a number, and going to an offset.
 </table></div>
 <p>The bar says which bytes it finds. <kbd>F3</kbd> and <kbd>Shift</kbd> <kbd>F3</kbd> go to the next result and to the one before, and after the last one comes the first. The list has every result with the text around it, up to 10,000.</p>
 <p>To find the bytes that are selected, the right button has <strong>Find these bytes</strong>.</p>
+
+<h2 id="replace">Replace</h2>
+<p><kbd>Ctrl</kbd> <kbd>H</kbd> opens a second field, for what is written instead. It is of the same kind as what is searched, and the bar says its bytes. <strong>Replace</strong> changes the current result and goes to the next one. <strong>Replace all</strong> changes every one in the file, up to a million, and one <kbd>Ctrl</kbd> <kbd>Z</kbd> undoes it.</p>
+<p>In Overwrite the size of the file does not change:</p>
+<ul>
+    <li><strong>Shorter</strong>: <a href="settings.html#editing">the filler</a> completes it. <code>LUGO</code> in the place of <code>CORUÑA</code> leaves two spaces.</li>
+    <li><strong>Longer</strong>: it does not fit, and the bar says so. It needs <a href="editing.html#modes">the Insert mode</a>.</li>
+</ul>
 
 <h2 id="go-to">Go to an offset</h2>
 <div class="table"><table>

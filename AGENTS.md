@@ -9,7 +9,7 @@ to Hex, and wins where the two differ.
 
 ## Project
 
-Hex is a light hex viewer for **Linux and Windows** (not macOS), written in Rust with `gpui-kit` and
+Hex is a light hex editor for **Linux and Windows** (not macOS), written in Rust with `gpui-kit` and
 telaio. It is a bit like HxD, and it reads EBCDIC.
 
 The design is an Artifact: https://claude.ai/artifact/3nA39LqVvCnjK7wYqMRYza. Its owner edits it:

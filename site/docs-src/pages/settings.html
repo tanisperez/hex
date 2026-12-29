@@ -48,6 +48,17 @@ description: Every setting of Hex, its default, and the settings.toml file.
     </tbody>
 </table></div>
 
+<h2 id="editing">Editing</h2>
+<div class="table"><table>
+    <thead><tr><th>Setting</th><th>Default</th><th>What it does</th><th>Key in the file</th></tr></thead>
+    <tbody>
+        <tr><td>When a file opens</td><td>Overwrite</td><td><a href="editing.html#modes">The mode</a> it starts in.</td><td><code>mode</code>: <code>overwrite</code>, <code>insert</code>, <code>read_only</code></td></tr>
+        <tr><td>Backup</td><td>On</td><td>The first save leaves <a href="editing.html#backup">the original</a> beside the file.</td><td><code>backup</code></td></tr>
+        <tr><td>Mark what has changed</td><td>On</td><td>In green in the bytes, in the text and in the map, until it is saved.</td><td><code>mark_changes</code></td></tr>
+        <tr><td>Filler byte</td><td>Space</td><td>The one <kbd>Delete</kbd> leaves when overwriting, and the one that completes a shorter text. The space is the one of the encoding.</td><td><code>filler</code>: <code>space</code>, <code>00</code></td></tr>
+    </tbody>
+</table></div>
+
 <h2 id="about">About</h2>
 <p>The version and, in the copies that <a href="installation.html#updates">update themselves</a>, the check for a new one (<code>check_updates</code>, on).</p>
 

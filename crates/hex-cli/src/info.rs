@@ -13,7 +13,7 @@ use crate::display_identity;
 /// Where `--help` sends people for more.
 pub const DOCS_URL: &str = "https://hex.tanis.codes/docs/command-line.html";
 
-const TAGLINE: &str = "A fast, native hex viewer that also reads EBCDIC.";
+const TAGLINE: &str = "A fast, native hex editor that also reads EBCDIC.";
 
 /// What an informational option asks for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

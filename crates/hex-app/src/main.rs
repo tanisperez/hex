@@ -1,4 +1,4 @@
-//! Hex, the hex viewer. The entry point: the command line, the settings, the log, the
+//! Hex, the hex editor. The entry point: the command line, the settings, the log, the
 //! language, the theme and the window.
 
 // On Windows `hex.exe` is a console subsystem binary, as ted and Hórreo: shells wait for

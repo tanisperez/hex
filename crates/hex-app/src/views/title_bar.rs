@@ -17,6 +17,9 @@ use super::logo::logo;
 use super::root::AppView;
 use super::widgets::{divider, no_drag, title_button};
 
+/// As telaio's icon buttons beside it.
+const DISABLED: f32 = 0.45;
+
 impl AppView {
     pub(super) fn render_title_bar(
         &self,
@@ -59,6 +62,8 @@ impl AppView {
             .child(t!("action.save").into_owned())
             .tooltip(with_hint(t!("action.save"), &Save, cx))
             .disabled(!dirty)
+            // Its own color would stay as it is.
+            .when(!dirty, |button| button.opacity(DISABLED))
             .on_click(cx.listener(|this, _, window, cx| this.save(window, cx)));
         let undo = title_button("title-undo", IconName::Undo2)
             .tooltip(with_hint(t!("action.undo"), &Undo, cx))

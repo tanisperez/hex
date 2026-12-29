@@ -50,7 +50,9 @@ impl AppView {
 
     /// Saves the file on screen.
     pub(super) fn save(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if let Some(id) = self.document().map(|document| document.id) {
+        // A file without changes is not written again.
+        let dirty = self.document().filter(|document| document.is_dirty());
+        if let Some(id) = dirty.map(|document| document.id) {
             self.save_document(id, window, cx).detach();
         }
     }

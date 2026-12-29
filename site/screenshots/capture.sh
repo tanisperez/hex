@@ -18,7 +18,7 @@ work=$root/target/screenshots
 pointer=${WL_INPUT:-$HOME/.local/share/wl-test/wl-input/target/release/wl-input}
 # Logical size of the window and its place. At this scale the images are 1800 x 1125.
 width=1200 height=750 scale=1.5 left=100 top=75
-all=(hero records find encodings information settings)
+all=(hero editing records find encodings information settings)
 
 die() { echo "capture.sh: $*" >&2; exit 1; }
 for tool in sway swaymsg wtype grim jq bwrap magick; do
@@ -144,6 +144,16 @@ shot() {
     hero)
         launch "$theme"
         field 0x33
+        ;;
+    editing)
+        # The name of the city, a code, and the balance in the inspector.
+        launch "$theme"
+        keys -M ctrl -k g -m ctrl && keys 0x20 -k Return
+        keys -k Tab && keys "LUGO  " && keys -k Tab
+        field 0x33
+        point 1040 537 && press "click left"
+        keys 5250
+        point 600 740
         ;;
     records)
         OPEN=records launch "$theme"

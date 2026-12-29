@@ -5,9 +5,9 @@
 [![License](https://img.shields.io/github/license/tanisperez/hex)](LICENSE)
 ![Platforms](https://img.shields.io/badge/platforms-Linux%20%C2%B7%20Windows-blue)
 
-Hex is a light, native hex viewer for Linux and Windows, written in Rust. It shows the bytes of any
-file, of any size, and reads them in 20 encodings, EBCDIC among them. It never changes a file. No
-accounts, no telemetry.
+Hex is a light, native hex editor for Linux and Windows, written in Rust. It shows and changes the
+bytes of any file, of any size, and reads them in 20 encodings, EBCDIC among them. No accounts, no
+telemetry.
 
 [Website](https://hex.tanis.codes) · [Documentation](https://hex.tanis.codes/docs/) ·
 [Download](https://hex.tanis.codes/install.html)
@@ -18,11 +18,14 @@ accounts, no telemetry.
 </picture>
 
 - **Any size**: a file of many gigabytes opens at once. Only what is on screen is read.
+- **Edit**: overwrite or insert, in the bytes or in the text, with undo. Nothing changes in the file until
+  it is saved, and the first save leaves a copy of the original.
 - **Encodings**: ASCII, UTF-8, UTF-16, Windows, ISO 8859 and DOS pages, and eight of EBCDIC. A file
   that looks like EBCDIC is noticed.
 - **Records**: files without line breaks, one record under another, as a mainframe shows them.
-- **Inspector**: the integers, floats, dates, COMP-3 and zoned numbers at the cursor.
-- **Find**: a text in the encoding of the file, some bytes, or a number.
+- **Inspector**: the integers, floats, dates, COMP-3 and zoned numbers at the cursor. Writing another value
+  writes its bytes.
+- **Find and replace**: a text in the encoding of the file, some bytes, or a number.
 - **Copy** as hexadecimal, text, Base64, or an array of C or Rust.
 - **Information**: CRC-32, MD5, SHA-1, SHA-256, entropy and how often each byte appears.
 - Graphite, Blue Moon and Indigo, light and dark. English, Spanish, Galician and Italian.

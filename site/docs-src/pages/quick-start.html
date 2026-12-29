@@ -1,8 +1,8 @@
 title: Quick start
-description: From an unknown file to the value of one of its fields, in a few minutes.
+description: From an unknown file to changing one of its fields, in a few minutes.
 ---
 <h1>Quick start</h1>
-<p class="lead">This page goes from an unknown file to the value of one of its fields. The example is <code>CUSTOMERS.DAT</code>, a file that came from a mainframe.</p>
+<p class="lead">This page goes from an unknown file to changing one of its fields. The example is <code>CUSTOMERS.DAT</code>, a file that came from a mainframe.</p>
 
 <h2>Open the file</h2>
 <p>By dropping it on the window, with <kbd>Ctrl</kbd> <kbd>O</kbd>, or with <code>hex CUSTOMERS.DAT</code>. Each file opens in its tab.</p>
@@ -22,6 +22,13 @@ description: From an unknown file to the value of one of its fields, in a few mi
 
 <h2>Read a number</h2>
 <p>Dragging over the bytes of a packed field selects them. The status bar and <a href="inspector.html">the inspector</a> say what they are worth as COMP-3.</p>
+
+<h2>Change it</h2>
+<ol>
+    <li>With the packed field selected, a click on <strong>COMP-3</strong> in the inspector opens its value. <kbd>Enter</kbd> writes the new one.</li>
+    <li>The bytes that changed are in green. <kbd>Ctrl</kbd> <kbd>Z</kbd> undoes it.</li>
+    <li><kbd>Ctrl</kbd> <kbd>S</kbd> saves the file, and leaves the original in <code>CUSTOMERS.DAT.bak</code>. See <a href="editing.html">Edit and save</a>.</li>
+</ol>
 
 <h2>Take it elsewhere</h2>
 <p><kbd>Ctrl</kbd> <kbd>C</kbd> copies the selection as hexadecimal and <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>C</kbd> as text. The right button has more ways. See <a href="copying.html">Copy, save and compare</a>.</p>

@@ -3,8 +3,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Hex, a light hex viewer for Linux and Windows</title>
-    <meta name="description" content="Hex is a light, native, open source hex viewer for Linux and Windows. It opens files of any size, reads them in 20 encodings, EBCDIC among them, and never changes them.">
+    <title>Hex, a light hex editor for Linux and Windows</title>
+    <meta name="description" content="Hex is a light, native, open source hex editor for Linux and Windows. It opens files of any size, reads them in 20 encodings, EBCDIC among them, and changes nothing until it is saved.">
     <meta name="author" content="Estanislao Pérez Nartallo">
     <meta name="color-scheme" content="light dark">
     <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
@@ -17,8 +17,8 @@
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Hex">
     <meta property="og:locale" content="en_US">
-    <meta property="og:title" content="Hex, a light hex viewer for Linux and Windows">
-    <meta property="og:description" content="Hex is a light, native, open source hex viewer for Linux and Windows. It opens files of any size, reads them in 20 encodings, EBCDIC among them, and never changes them.">
+    <meta property="og:title" content="Hex, a light hex editor for Linux and Windows">
+    <meta property="og:description" content="Hex is a light, native, open source hex editor for Linux and Windows. It opens files of any size, reads them in 20 encodings, EBCDIC among them, and changes nothing until it is saved.">
     <meta property="og:url" content="https://hex.tanis.codes/">
     <meta property="og:image" content="https://hex.tanis.codes/img/og.png">
     <meta property="og:image:type" content="image/png">
@@ -26,15 +26,15 @@
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="The Hex window with a mainframe file read as EBCDIC 1145: the bytes, their text, and the inspector with the values at the cursor.">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Hex, a light hex viewer for Linux and Windows">
-    <meta name="twitter:description" content="Hex is a light, native, open source hex viewer for Linux and Windows. It opens files of any size, reads them in 20 encodings, EBCDIC among them, and never changes them.">
+    <meta name="twitter:title" content="Hex, a light hex editor for Linux and Windows">
+    <meta name="twitter:description" content="Hex is a light, native, open source hex editor for Linux and Windows. It opens files of any size, reads them in 20 encodings, EBCDIC among them, and changes nothing until it is saved.">
     <meta name="twitter:image" content="https://hex.tanis.codes/img/og.png">
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
         "@type": "SoftwareApplication",
         "name": "Hex",
-        "description": "A light, native hex viewer for Linux and Windows, with EBCDIC, records, an inspector of values, search and checksums. No accounts, no telemetry.",
+        "description": "A light, native hex editor for Linux and Windows, with EBCDIC, records, an inspector of values, search and checksums. No accounts, no telemetry.",
         "url": "https://hex.tanis.codes/",
         "downloadUrl": "https://hex.tanis.codes/install.html",
         "applicationCategory": "DeveloperApplication",
@@ -83,7 +83,7 @@
             <div class="wrap">
                 <span class="eyebrow"><span class="pill">Open source</span> Free for everyone, Apache-2.0</span>
                 <h1>Every byte, <span class="accent">as it is</span></h1>
-                <p class="lead">Hex is a native hex viewer for Linux and Windows. Open a file of any size, read it in 20 encodings, EBCDIC among them, and see what each value is worth. It never changes a file.</p>
+                <p class="lead">Hex is a native hex editor for Linux and Windows. Open a file of any size, read it in 20 encodings, EBCDIC among them, see what each value is worth, and change it.</p>
                 <div class="actions">
                     <a class="btn btn-primary" href="install.html">Download Hex</a>
                     <a class="btn btn-secondary" href="https://github.com/tanisperez/hex">
@@ -109,7 +109,7 @@
                 <ul>
                     <li><strong>Native, not a browser</strong><span>Written in Rust on gpui, the GPU accelerated UI framework behind the Zed editor.</span></li>
                     <li><strong>Any size, at once</strong><span>Only what is on screen is read. Forty gigabytes open as fast as forty bytes.</span></li>
-                    <li><strong>It only reads</strong><span>There is no way to change a file by accident, because there is no way to change it.</span></li>
+                    <li><strong>Nothing by accident</strong><span>The file changes only when you save it, and the first time a copy of the original stays beside it.</span></li>
                     <li><strong>Yours to keep</strong><span>Open source under Apache-2.0. No account, no telemetry, your files stay on your computer.</span></li>
                 </ul>
             </div>
@@ -161,6 +161,26 @@
                                 alt="The same file as records of 80 bytes, with the two digits of each byte under its character.">
                             <img class="dark" src="img/records-dark.webp" width="1800" height="1125" loading="lazy"
                                 alt="The same file as records of 80 bytes, with the two digits of each byte under its character.">
+                        </div>
+                    </article>
+
+                    <article class="feature">
+                        <div class="copy">
+                            <h3>Change it, and see what changed</h3>
+                            <div class="text">
+                                <p>Type over the bytes or over their text, or insert and let the rest move. What has changed stays in green, in the bytes and in the map, until you save it.</p>
+                                <ul class="checks">
+                                    <li>Undo without a limit, also after saving</li>
+                                    <li>Write 5,250 as COMP-3 in the inspector, and Hex writes the bytes</li>
+                                    <li>One byte of a file of 40 GB, saved at once</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="shot">
+                            <img class="light" src="img/editing-light.webp" width="1800" height="1125" loading="lazy"
+                                alt="A file with changes in green, and a COMP-3 number being written in the inspector.">
+                            <img class="dark" src="img/editing-dark.webp" width="1800" height="1125" loading="lazy"
+                                alt="A file with changes in green, and a COMP-3 number being written in the inspector.">
                         </div>
                     </article>
 

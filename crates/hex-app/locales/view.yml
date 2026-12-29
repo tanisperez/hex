@@ -746,15 +746,15 @@ _version: 2
   gl: "os %{count} bytes que sobran quedan en branco"
   it: "i %{count} byte in più restano vuoti"
 "replace.too_long.one":
-  en: "It has one byte more. Only the Insert mode changes the size."
-  es: "Tiene un byte más. Solo el modo Insertar cambia el tamaño."
-  gl: "Ten un byte máis. Só o modo Inserir cambia o tamaño."
-  it: "Ha un byte in più. Solo la modalità Inserisci cambia la dimensione."
+  en: "One byte too many: it only fits when inserting"
+  es: "Sobra un byte: solo cabe al insertar"
+  gl: "Sobra un byte: só cabe ao inserir"
+  it: "Un byte di troppo: entra solo inserendo"
 "replace.too_long.other":
-  en: "It has %{count} bytes more. Only the Insert mode changes the size."
-  es: "Tiene %{count} bytes más. Solo el modo Insertar cambia el tamaño."
-  gl: "Ten %{count} bytes máis. Só o modo Inserir cambia o tamaño."
-  it: "Ha %{count} byte in più. Solo la modalità Inserisci cambia la dimensione."
+  en: "%{count} bytes too many: it only fits when inserting"
+  es: "Sobran %{count} bytes: solo cabe al insertar"
+  gl: "Sobran %{count} bytes: só cabe ao inserir"
+  it: "%{count} byte di troppo: entra solo inserendo"
 "replace.done.one":
   en: "One result replaced"
   es: "Un resultado reemplazado"

@@ -309,11 +309,15 @@ fn mode_item(mode: Mode, on: bool) -> PopupMenuItem {
         };
         h_flex()
             .flex_none()
-            // What gpui-component puts around an item.
-            .w(px(MODE_MENU_WIDTH - 26.0))
+            // Its own padding makes up for the one it takes from the item.
+            .mx(px(-6.0))
+            .w(px(MODE_MENU_WIDTH - 8.0))
             .items_start()
             .gap(px(9.0))
             .py(px(6.0))
+            .px(px(6.0))
+            .rounded(px(RADIUS_SM))
+            .when(on, |row| row.bg(palette.accent_subtle))
             .child(
                 div().mt(px(1.0)).flex_none().child(
                     Icon::new(mode_icon(mode))
@@ -339,16 +343,11 @@ fn mode_item(mode: Mode, on: bool) -> PopupMenuItem {
                         div()
                             .text_size(px(12.0))
                             .text_color(palette.fg_muted)
+                            // A menu does not wrap its text.
+                            .whitespace_normal()
                             .child(detail.into_owned()),
                     ),
             )
-            .when(on, |row| {
-                row.child(
-                    Icon::new(IconName::Check)
-                        .with_size(px(14.0))
-                        .text_color(palette.accent_text),
-                )
-            })
     })
 }
 

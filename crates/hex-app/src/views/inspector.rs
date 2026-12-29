@@ -163,7 +163,8 @@ impl AppView {
         let events = cx.subscribe_in(&input, window, |view, _, event, window, cx| match event {
             InputEvent::Change => cx.notify(),
             InputEvent::PressEnter { .. } => view.write_value(window, cx),
-            InputEvent::Blur => {
+            // Another window in front is not leaving the field: it is still there on the way back.
+            InputEvent::Blur if window.is_window_active() => {
                 view.value_edit = None;
                 cx.notify();
             }

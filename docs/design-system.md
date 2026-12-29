@@ -23,7 +23,9 @@ byte depends on the encoding: `40` is a space in EBCDIC and `@` in ASCII.
 | Filler | `00` and spaces | gray |
 
 The cursor is a full cell on the side with the focus and an outline on the other. The current result of a
-search has its own yellow, and the other results a fainter one.
+search has its own yellow, and the other results a fainter one. What has changed and is not saved has a green
+line under it and a faint green behind, in the bytes, in the text and in the map (`success`). When
+inserting, the cursor is a line before the byte.
 
 ## Sizes
 
@@ -33,13 +35,15 @@ search has its own yellow, and the other results a fainter one.
 | Tabs | 36 |
 | Header of the columns | 32 |
 | Search bar | 44 |
+| Replace bar | 40 |
 | Notice | 38 |
 | Inspector and results | 320 |
 | Map | 16 |
 | Status bar | 30 |
+| Menu of modes | 316 |
 
 In a narrow window the bytes of each row go down by eights until they fit, and the status bar leaves out
-the decimal offset and "Read only". Records never change their length: they scroll sideways.
+the decimal offset. Records never change their length: they scroll sideways.
 
 ## Icon
 

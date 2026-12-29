@@ -1,5 +1,5 @@
 title: Inspector
-description: What the bytes at the cursor are worth: integers, floats, dates, COMP-3 and zoned numbers.
+description: What the bytes at the cursor are worth, and how to write another value: integers, floats, dates, COMP-3 and zoned numbers.
 ---
 <h1>Inspector</h1>
 <p class="lead">The panel at the right tells what the bytes from the cursor are worth. <kbd>F4</kbd> shows and hides it.</p>
@@ -18,8 +18,14 @@ description: What the bytes at the cursor are worth: integers, floats, dates, CO
 </table></div>
 <p>A value that the bytes cannot be says <strong>not valid</strong>. For example, a COMP-3 needs a digit in every half byte, and a sign in the last one.</p>
 
-<h2 id="copy">Copying a value</h2>
-<p>A click on a value copies it, without the separators of thousands.</p>
+<h2 id="write">Writing a value</h2>
+<ol>
+    <li>A click on a value opens it, selected. <kbd>Ctrl</kbd> <kbd>C</kbd> copies it, without the separators of thousands.</li>
+    <li>While another one is written, the line below says which bytes it is.</li>
+    <li><kbd>Enter</kbd> writes them and <kbd>Esc</kbd> leaves the value as it was.</li>
+</ol>
+<p>The new value takes as many bytes as the one that was there. If it needs more, the field says that it does not fit. The date cannot be written: its number is in <strong>UInt32</strong>.</p>
+<p>In <a href="editing.html#modes">Read only</a>, a click copies the value.</p>
 
 <h2 id="order">Byte order</h2>
 <p>The button of the panel changes between little and big endian, and so does <kbd>Ctrl</kbd> <kbd>B</kbd>. At first it is big endian with EBCDIC, as in a mainframe, and little endian with the rest. <a href="settings.html#text">The settings</a> can fix one.</p>
@@ -29,4 +35,5 @@ description: What the bytes at the cursor are worth: integers, floats, dates, CO
     <li>A field <code>PIC S9(5)V99 COMP-3</code> takes 4 bytes. In the file they are <code>00 42 89 3C</code>.</li>
     <li>Selecting the four bytes shows <strong>42,893</strong>.</li>
     <li>The <code>V</code> of the field is not in the file: the amount is 428.93.</li>
+    <li>Writing <code>50000</code> leaves <code>00 50 00 0C</code>, which is 500.00.</li>
 </ol>

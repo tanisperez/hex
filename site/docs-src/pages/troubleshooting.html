@@ -22,6 +22,12 @@ $ HEX_LOG=debug hex
 <h2>The file is shorter than when it was opened</h2>
 <p>Another program cut it. <kbd>F5</kbd> reads it again.</p>
 
+<h2>The keys do nothing</h2>
+<p>The file is in <a href="editing.html#modes">Read only</a>, which is how a file without permission to write opens. The menu at the right of the status bar changes it, and <strong>Save as</strong> writes the changes in another file.</p>
+
+<h2>The file is not saved</h2>
+<p>The notice says why, and the changes are still there. The usual reasons are the permissions, no space left, or that <a href="editing.html#conflict">the file changed on the disk</a>. When the copy of the original cannot be made, nothing is saved: <a href="settings.html#editing">the settings</a> turn it off.</p>
+
 <h2>Hex does not start on Linux</h2>
 <p>It needs a Wayland or X11 session and a graphics driver with Vulkan. Running <code>hex</code> from a terminal shows the error.</p>
 

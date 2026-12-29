@@ -40,10 +40,11 @@ NAV = [
     ]),
     ("Guides", [
         ("viewing.html", "The bytes"),
+        ("editing.html", "Edit and save"),
         ("encodings.html", "Encodings"),
         ("records.html", "Records"),
         ("inspector.html", "Inspector"),
-        ("finding.html", "Find and go to"),
+        ("finding.html", "Find, replace and go to"),
         ("copying.html", "Copy, save and compare"),
     ]),
     ("Reference", [
