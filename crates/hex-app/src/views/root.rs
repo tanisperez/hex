@@ -15,12 +15,15 @@ use crate::actions::*;
 use crate::state::launch::name_of;
 use crate::state::records::{self, Records};
 use crate::state::settings::Settings;
+use crate::state::typing::Mode;
 use crate::theme::PaletteExt;
 
 use super::document::Document;
+use super::fill::Fill;
 use super::find::FindBar;
 use super::go_to::Question;
 use super::information::Information;
+use super::inspector::ValueEdit;
 use super::settings::{Category, SettingsPage};
 
 /// What the pointer has taken.
@@ -60,6 +63,13 @@ pub struct AppView {
 
     pub(super) find: FindBar,
     pub(super) question: Option<Question>,
+    pub(super) fill: Option<Fill>,
+    /// The value of the inspector that is being written.
+    pub(super) value_edit: Option<ValueEdit>,
+    /// The last text that was copied as bytes ([`super::editing::text_mark`]).
+    pub(super) copied: Option<u64>,
+    /// What a dead key or an input method has not finished.
+    pub(super) composing: String,
     pub(super) information: Option<Information>,
     /// The menus of encodings: the one over the text and the one of the status bar.
     pub(super) encoding_menus: [Entity<SearchableMenuState>; 2],
@@ -106,6 +116,10 @@ impl AppView {
             size_saving: None,
             find: FindBar::new(window, cx),
             question: None,
+            fill: None,
+            value_edit: None,
+            copied: None,
+            composing: String::new(),
             information: None,
             encoding_menus: Self::new_encoding_menus(window, cx),
             encoding_samples: Vec::new(),
@@ -131,6 +145,9 @@ impl AppView {
         match part {
             "records" => self.show_records(true, cx),
             "find" => self.open_find(window, cx),
+            "replace" => self.open_replace(window, cx),
+            "insert" => self.set_mode(Mode::Insert, cx),
+            "fill" => self.ask_fill(window, cx),
             "go-to" => self.ask_offset(window, cx),
             "information" => self.open_information(window, cx),
             "encodings" => self.choose_encoding(window, cx),
@@ -171,9 +188,12 @@ impl AppView {
         cx.notify();
     }
 
-    /// Escape: it closes the search, and then it leaves only the cursor selected.
+    /// Escape: it leaves the value of the inspector as it was, it closes the search, and then it leaves only the cursor selected.
     fn dismiss(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if self.find.open {
+        if self.value_edit.take().is_some() {
+            self.focus.focus(window, cx);
+            cx.notify();
+        } else if self.find.open {
             self.close_find(window, cx);
         } else {
             self.unselect(cx);
@@ -246,7 +266,10 @@ impl Render for AppView {
             )
             .on_action(cx.listener(|this, _: &NextTab, _, cx| this.go_to_tab(1, cx)))
             .on_action(cx.listener(|this, _: &PreviousTab, _, cx| this.go_to_tab(-1, cx)))
-            .on_action(cx.listener(|this, _: &Reload, _, cx| this.reload(cx)))
+            .on_action(cx.listener(|this, _: &Reload, window, cx| this.ask_reload(window, cx)))
+            .on_action(cx.listener(|this, _: &Save, window, cx| this.save(window, cx)))
+            .on_action(cx.listener(|this, _: &SaveAs, window, cx| this.save_as(window, cx)))
+            .on_action(cx.listener(|this, _: &Replace, window, cx| this.open_replace(window, cx)))
             .on_action(
                 cx.listener(|this, _: &OpenSettings, window, cx| this.open_settings(window, cx)),
             )
@@ -288,6 +311,9 @@ impl Render for AppView {
             .children(self.render_notice(cx))
             .when(self.find.open && self.has_bytes(), |app| {
                 app.child(self.render_find_bar(window, cx))
+                    .when(self.find.replacing, |app| {
+                        app.child(self.render_replace_bar(cx))
+                    })
             })
             .child(self.render_content(window, cx))
             .when(!self.documents.is_empty(), |app| {

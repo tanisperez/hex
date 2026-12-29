@@ -1,18 +1,22 @@
-//! What Hex does with the files. It only reads them: the one thing it writes is a selection, in
-//! another file. No gpui.
+//! What Hex does with the files: reading any part of them, with the changes that are not saved yet,
+//! and saving them. Nothing is written until it is asked. No gpui.
 //!
-//! Every function that reads blocks: call them in the background.
+//! Every function that reads or writes blocks: call them in the background.
 
+mod buffer;
 mod digest;
 mod export;
 mod sample;
+mod save;
 mod search;
 mod source;
 
+pub use buffer::{Buffer, Snapshot};
 pub use digest::{Report, report};
 pub use export::{ExportError, export};
 pub use sample::{MAP_PARTS, sample};
-pub use search::{CONTEXT_AFTER, CONTEXT_BEFORE, Found, Hit, MAX_HITS, search};
+pub use save::{MAX_BACKUP, SaveError, SavePlan, Saved, backup_path};
+pub use search::{CONTEXT_AFTER, CONTEXT_BEFORE, Found, Hit, MAX_HITS, hit, places, search};
 pub use source::{FileError, Source};
 
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -20,7 +24,7 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 /// How much is read at once by what goes through a whole file.
 const CHUNK: usize = 1 << 20;
 
-/// A long read that can be watched and stopped from another thread.
+/// Long work with a file that can be watched and stopped from another thread.
 #[derive(Debug, Default)]
 pub struct Progress {
     done: AtomicU64,
@@ -28,7 +32,7 @@ pub struct Progress {
 }
 
 impl Progress {
-    /// The bytes read until now.
+    /// The bytes read or written until now.
     pub fn done(&self) -> u64 {
         self.done.load(Ordering::Relaxed)
     }
@@ -46,7 +50,7 @@ impl Progress {
     }
 }
 
-/// Stops a long read when it is dropped, with whoever was waiting for it.
+/// Stops the work when it is dropped, with whoever was waiting for it.
 #[derive(Debug, Default)]
 pub struct Running(pub std::sync::Arc<Progress>);
 

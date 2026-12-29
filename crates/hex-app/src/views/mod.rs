@@ -3,7 +3,9 @@
 
 mod copying;
 mod document;
+mod editing;
 mod encodings;
+mod fill;
 mod find;
 mod go_to;
 mod grid;
@@ -17,6 +19,7 @@ mod moving;
 mod opening;
 mod paint;
 mod root;
+mod saving;
 mod scrollbars;
 mod settings;
 mod shortcuts;

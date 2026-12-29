@@ -47,7 +47,7 @@ impl AppView {
         let Some(document) = self.document() else {
             return;
         };
-        let Some(source) = document.source().cloned() else {
+        let Some(source) = document.snapshot() else {
             return;
         };
         if window.has_active_dialog(cx) {

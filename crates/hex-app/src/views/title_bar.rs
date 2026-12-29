@@ -39,6 +39,36 @@ impl AppView {
             .child(t!("action.open").into_owned())
             .tooltip(with_hint(t!("action.open_file"), &OpenFile, cx))
             .on_click(cx.listener(|this, _, _, cx| this.ask_to_open(cx)));
+        let target = self.target().is_some();
+        let edits = self.document().and_then(|document| document.buffer());
+        let edits = edits.map(|buffer| &buffer.edits);
+        let dirty = self
+            .document()
+            .is_some_and(|document| document.is_dirty() && document.busy.is_none());
+        let save = Button::new("title-save")
+            .ghost()
+            .h(px(TITLE_BUTTON))
+            .px_2()
+            .rounded(px(RADIUS_MD - 2.0))
+            .text_color(palette.fg)
+            .icon(
+                Icon::new(IconName::Save)
+                    .small()
+                    .text_color(palette.fg_muted),
+            )
+            .child(t!("action.save").into_owned())
+            .tooltip(with_hint(t!("action.save"), &Save, cx))
+            .disabled(!dirty)
+            .on_click(cx.listener(|this, _, window, cx| this.save(window, cx)));
+        let undo = title_button("title-undo", IconName::Undo2)
+            .tooltip(with_hint(t!("action.undo"), &Undo, cx))
+            .disabled(!target || !edits.is_some_and(|edits| edits.can_undo()))
+            .on_click(cx.listener(|this, _, _, cx| this.step_back(true, cx)));
+        let redo = title_button("title-redo", IconName::Redo2)
+            .tooltip(with_hint(t!("action.redo"), &Redo, cx))
+            .disabled(!target || !edits.is_some_and(|edits| edits.can_redo()))
+            .on_click(cx.listener(|this, _, _, cx| this.step_back(false, cx)));
+        let editable = edits.is_some();
         let bar = telaio_app::window::title_bar(window, cx)
             .h(px(TITLE_BAR_HEIGHT))
             .child(
@@ -55,6 +85,11 @@ impl AppView {
                     )
                     .child(divider(16.0, &palette).ml(px(8.0)).mr(px(4.0)))
                     .child(no_drag(open))
+                    .when(editable, |bar| {
+                        bar.child(no_drag(save))
+                            .child(no_drag(undo))
+                            .child(no_drag(redo))
+                    })
                     .child(div().flex_1())
                     .children(self.render_update_button(cx).map(no_drag))
                     .child(no_drag(

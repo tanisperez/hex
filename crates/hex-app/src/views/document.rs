@@ -1,17 +1,18 @@
 //! An open file: what is read of it and how it is shown.
 
+use std::ops::Range;
 use std::path::PathBuf;
 use std::rc::Rc;
-use std::sync::Arc;
 
 use gpui_kit::*;
 use hex_core::layout::{Layout, Selection};
-use hex_core::{ByteOrder, Class, Encoding, Map, Text};
-use hex_file::{Running, Source};
+use hex_core::{ByteOrder, Change, Class, Counts, Encoding, Map, Text};
+use hex_file::{Buffer, Running, Snapshot};
 
 use crate::state::geometry::Side;
 use crate::state::pages::Piece;
 use crate::state::settings::OrderChoice;
+use crate::state::typing::{Half, Mode, Target};
 
 use super::find::Search;
 use super::scrollbars::Across;
@@ -27,7 +28,7 @@ pub(super) enum Content {
     Opening,
     /// Why it cannot be read.
     Failed(String),
-    Ready(Arc<Source>),
+    Ready(Buffer),
 }
 
 /// The bar over the bytes.
@@ -37,6 +38,19 @@ pub(super) enum Notice {
     Ebcdic(f64),
     /// The file is not the one on screen anymore.
     Changed,
+}
+
+/// Long work that needs the bytes to stay as they are.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Work {
+    Saving,
+    Replacing,
+}
+
+pub(super) struct Busy {
+    pub work: Work,
+    pub running: Running,
+    pub _tick: Task<()>,
 }
 
 /// The kinds of the parts of the file, as its map draws them.
@@ -54,6 +68,11 @@ pub(super) struct Document {
     pub record_length: u64,
     pub selection: Selection,
     pub side: Side,
+    /// What the keys do.
+    pub mode: Mode,
+    /// The first digit of the byte at the cursor, while it waits for the second one.
+    pub half: Option<Half>,
+    pub busy: Option<Busy>,
     /// The first row on screen, with the part of it that is out.
     pub top: f64,
     /// The bytes that each row had when [`Self::top`] was set.
@@ -62,10 +81,10 @@ pub(super) struct Document {
     pub across: Across,
     /// The bytes around what is on screen.
     pub piece: Piece,
-    pub reading: Option<(std::ops::Range<u64>, Task<()>)>,
+    pub reading: Option<(Range<u64>, Task<()>)>,
     /// The bytes around the cursor when it is far from what is on screen.
     pub near: Piece,
-    pub reading_near: Option<(std::ops::Range<u64>, Task<()>)>,
+    pub reading_near: Option<(Range<u64>, Task<()>)>,
     pub map: Map,
     pub bands: Option<(Encoding, Bands)>,
     pub map_task: Option<(Running, Task<()>)>,
@@ -75,7 +94,7 @@ pub(super) struct Document {
 }
 
 impl Document {
-    pub fn new(id: u64, path: PathBuf, encoding: Encoding, record_length: u64) -> Self {
+    pub fn new(id: u64, path: PathBuf, encoding: Encoding, record_length: u64, mode: Mode) -> Self {
         Document {
             id,
             path,
@@ -86,6 +105,9 @@ impl Document {
             record_length,
             selection: Selection::default(),
             side: Side::Hex,
+            mode,
+            half: None,
+            busy: None,
             top: 0.0,
             per_row: 0,
             across: Across::default(),
@@ -102,20 +124,74 @@ impl Document {
         }
     }
 
-    pub fn source(&self) -> Option<&Arc<Source>> {
+    pub fn buffer(&self) -> Option<&Buffer> {
         match &self.content {
-            Content::Ready(source) => Some(source),
+            Content::Ready(buffer) => Some(buffer),
             _ => None,
         }
     }
 
+    /// The bytes of now, to read them in the background.
+    pub fn snapshot(&self) -> Option<Snapshot> {
+        self.buffer().map(Buffer::snapshot)
+    }
+
     pub fn len(&self) -> u64 {
-        self.source().map_or(0, |source| source.len())
+        self.buffer().map_or(0, Buffer::len)
     }
 
     /// Whether there are bytes to move among.
     pub fn has_bytes(&self) -> bool {
         self.len() > 0
+    }
+
+    pub fn is_inserting(&self) -> bool {
+        self.mode == Mode::Insert
+    }
+
+    /// Whether the bytes are on screen. An empty file has a place to insert the first one.
+    pub fn shows_bytes(&self) -> bool {
+        self.has_bytes() || (self.is_inserting() && self.buffer().is_some())
+    }
+
+    /// The offsets of the bytes selected. None after the last byte of the file.
+    pub fn selected(&self) -> Range<u64> {
+        self.selection.range(self.len())
+    }
+
+    /// Where the keys write. `None` when they do not.
+    pub fn target(&self) -> Option<Target> {
+        let writes = self.mode != Mode::ReadOnly && self.busy.is_none();
+        self.buffer().filter(|_| writes).map(|buffer| Target {
+            insert: self.is_inserting(),
+            selection: self.selection,
+            len: buffer.len(),
+        })
+    }
+
+    pub fn is_dirty(&self) -> bool {
+        self.buffer().is_some_and(|buffer| buffer.edits.is_dirty())
+    }
+
+    pub fn counts(&self) -> Counts {
+        self.buffer()
+            .map_or(Counts::default(), |buffer| buffer.edits.counts())
+    }
+
+    /// Shows some changes that are made already. `known` are the new bytes of the only one.
+    pub fn show_changes(&mut self, changes: &[Change], known: Option<&[u8]>) {
+        let Content::Ready(buffer) = &self.content else {
+            return;
+        };
+        // What was being read is not the file of now.
+        self.reading = None;
+        self.reading_near = None;
+        for piece in [&mut self.piece, &mut self.near] {
+            *piece = match changes {
+                [only] => piece.changed(only, buffer.edits.spans(), known),
+                _ => Piece::default(),
+            };
+        }
     }
 
     pub fn order(&self, setting: OrderChoice) -> ByteOrder {
@@ -133,14 +209,12 @@ impl Document {
     }
 
     /// Some bytes, when they are in memory.
-    pub fn slice(&self, range: std::ops::Range<u64>) -> Option<&[u8]> {
-        self.piece
-            .slice(range.clone())
-            .or_else(|| self.near.slice(range))
+    pub fn slice(&self, range: Range<u64>) -> Option<&[u8]> {
+        slice([&self.piece, &self.near], range)
     }
 
     /// The bytes that the inspector reads.
-    pub fn near_range(&self) -> std::ops::Range<u64> {
+    pub fn near_range(&self) -> Range<u64> {
         let cursor = self.selection.cursor;
         cursor.saturating_sub(NEAR_BEFORE)..cursor.saturating_add(NEAR_AFTER).min(self.len())
     }
@@ -159,12 +233,11 @@ impl Document {
 
     /// The bytes selected, when they can be a number. A longer selection is none.
     pub fn number_bytes(&self) -> &[u8] {
-        let selection = self.selection;
-        if selection.count() > MAX_NUMBER || !self.has_bytes() {
+        let selected = self.selected();
+        if selected.is_empty() || selected.end - selected.start > MAX_NUMBER {
             return &[];
         }
-        self.slice(selection.first()..selection.last() + 1)
-            .unwrap_or_default()
+        self.slice(selected).unwrap_or_default()
     }
 
     /// The map in the encoding of now. It is worked out once for each one.
@@ -185,4 +258,11 @@ impl Document {
             self.notice = None;
         }
     }
+}
+
+/// Some bytes, when one of the pieces has all of them.
+pub(super) fn slice(pieces: [&Piece; 2], range: Range<u64>) -> Option<&[u8]> {
+    pieces
+        .into_iter()
+        .find_map(|piece| piece.slice(range.clone()))
 }

@@ -1,7 +1,6 @@
 //! The tabs, one for each open file.
 
 use gpui_kit::assets::IconName;
-use gpui_kit::component::WindowExt as _;
 use gpui_kit::component::menu::PopupMenu;
 use gpui_kit::prelude::*;
 use gpui_kit::*;
@@ -20,8 +19,7 @@ impl AppView {
     pub(super) fn render_tabs(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let weak = cx.weak_entity();
         let palette = cx.palette();
-        // telaio's menu asks which tabs have changes to save: here none has.
-        let clean = vec![false; self.documents.len()];
+        let dirty = self.dirty_tabs();
         let reorder = weak.clone();
         let mut tabs = DocumentTabs::new("tabs").on_reorder(move |from, to, _, cx| {
             let _ = reorder.update(cx, |view, cx| view.move_tab(from, to, cx));
@@ -29,12 +27,13 @@ impl AppView {
         for (index, document) in self.documents.iter().enumerate() {
             let (id, path) = (document.id, document.path.clone());
             let (select, close, menu) = (weak.clone(), weak.clone(), weak.clone());
-            let target = TabMenuTarget::new(index, &clean);
+            let target = TabMenuTarget::new(index, &dirty);
             tabs = tabs.item(
                 DocumentTab::new(name_of(&path))
                     .icon(IconName::Binary)
                     .icon_color(palette.fg_muted)
                     .selected(index == self.active)
+                    .dirty(dirty[index])
                     .tooltip(path.display().to_string())
                     .on_click(move |window, cx| {
                         let _ = select.update(cx, |view, cx| {
@@ -71,7 +70,7 @@ impl AppView {
         tabs
     }
 
-    fn tab_index(&self, id: u64) -> Option<usize> {
+    pub(super) fn tab_index(&self, id: u64) -> Option<usize> {
         self.documents.iter().position(|document| document.id == id)
     }
 
@@ -93,13 +92,21 @@ impl AppView {
     }
 
     pub(super) fn close_tab(&mut self, index: usize, window: &mut Window, cx: &mut Context<Self>) {
-        // The actions reach the window under a dialog too.
-        if index >= self.documents.len() || window.has_active_dialog(cx) {
-            return;
+        if let Some(id) = self.documents.get(index).map(|document| document.id) {
+            self.close_documents(vec![id], window, cx, |_, _, _| {});
         }
-        self.documents.remove(index);
-        if index < self.active || self.active == self.documents.len() {
-            self.active = self.active.saturating_sub(1);
+    }
+
+    /// Closes some tabs, whatever they have.
+    pub(super) fn close_now(&mut self, ids: &[u64], window: &mut Window, cx: &mut Context<Self>) {
+        for id in ids {
+            let Some(index) = self.tab_index(*id) else {
+                continue;
+            };
+            self.documents.remove(index);
+            if index < self.active || self.active == self.documents.len() {
+                self.active = self.active.saturating_sub(1);
+            }
         }
         if self.documents.is_empty() {
             self.find.open = false;
@@ -131,15 +138,10 @@ impl AppView {
         let Some(index) = self.tab_index(id) else {
             return;
         };
-        let clean = vec![false; self.documents.len()];
-        let ids: Vec<u64> = close_targets(&clean, index, scope)
+        let ids: Vec<u64> = close_targets(&self.dirty_tabs(), index, scope)
             .into_iter()
             .map(|index| self.documents[index].id)
             .collect();
-        for id in ids {
-            if let Some(index) = self.tab_index(id) {
-                self.close_tab(index, window, cx);
-            }
-        }
+        self.close_documents(ids, window, cx, |_, _, _| {});
     }
 }

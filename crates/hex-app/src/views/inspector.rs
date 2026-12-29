@@ -1,23 +1,40 @@
-//! The inspector: what the bytes from the cursor are worth. A click on a value copies it.
+//! The inspector: what the bytes from the cursor are worth. A click on a value writes another one,
+//! or copies it when the keys change nothing.
 
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
+use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::component::menu::DropdownMenu as _;
 use gpui_kit::component::*;
 use gpui_kit::prelude::*;
 use gpui_kit::*;
-use hex_core::{ByteOrder, Field, Section, Value, value};
+use hex_core::{
+    ByteOrder, Change, Field, Section, Span, Value, WriteError, can_write, value, write,
+};
 use rust_i18n::t;
-use telaio_ui::components::{MenuEntries, MenuItem, ScrollbarOverlay};
+use telaio_ui::components::{HoverInput, MenuEntries, MenuItem, ScrollbarOverlay};
 
+use crate::actions::VALUE_FIELD;
 use crate::state::format;
+use crate::state::typing::Edit;
 use crate::theme::PaletteExt;
 use crate::theme::metrics::{
     HEADER_BUTTON_HEIGHT, HEADER_HEIGHT, PANEL_LABEL_WIDTH, PANEL_PADDING, PANEL_ROW_HEIGHT,
     PANEL_SECTION_HEIGHT, PANEL_WIDTH, RADIUS_SM,
 };
 
+use super::find::shown_bytes;
 use super::root::AppView;
+
+/// The height of the field of a value.
+const VALUE_FIELD_HEIGHT: f32 = 26.0;
+
+/// A value that is being written.
+pub(super) struct ValueEdit {
+    field: Field,
+    input: Entity<InputState>,
+    _events: Subscription,
+}
 
 fn title(section: Section) -> SharedString {
     match section {
@@ -100,7 +117,12 @@ impl AppView {
                 let found = document.at_cursor().map(|(text, cursor)| {
                     value(*field, text, cursor, document.number_bytes(), order)
                 });
-                rows = rows.child(self.render_value(*field, found, cx));
+                rows = rows.child(match &self.value_edit {
+                    Some(edit) if edit.field == *field => {
+                        self.render_value_field(edit, cx).into_any_element()
+                    }
+                    _ => self.render_value(*field, found, cx).into_any_element(),
+                });
             }
         }
         panel(&palette)
@@ -127,6 +149,132 @@ impl AppView {
                     .child(ScrollbarOverlay::new(&self.panel_scroll)),
             )
             .into_any_element()
+    }
+
+    /// Opens the field of a value, with what it is worth now.
+    fn edit_value(
+        &mut self,
+        field: Field,
+        text: String,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let input = cx.new(|cx| InputState::new(window, cx).default_value(text));
+        let events = cx.subscribe_in(&input, window, |view, _, event, window, cx| match event {
+            InputEvent::Change => cx.notify(),
+            InputEvent::PressEnter { .. } => view.write_value(window, cx),
+            InputEvent::Blur => {
+                view.value_edit = None;
+                cx.notify();
+            }
+            _ => {}
+        });
+        input.update(cx, |input, cx| {
+            input.focus(window, cx);
+            input.select_all(window, cx);
+        });
+        self.value_edit = Some(ValueEdit {
+            field,
+            input,
+            _events: events,
+        });
+        cx.notify();
+    }
+
+    /// Where the bytes of the value that is written go, and which ones they are.
+    fn value_bytes(&self, edit: &ValueEdit, cx: &App) -> Result<(u64, Vec<u8>), WriteError> {
+        let document = self.document().ok_or(WriteError::NotValue)?;
+        let (text, cursor) = document.at_cursor().ok_or(WriteError::NotValue)?;
+        let written = edit.input.read(cx).value();
+        let order = document.order(self.settings.byte_order);
+        let selected = document.number_bytes();
+        let (back, bytes) = write(edit.field, &written, text, cursor, selected, order)?;
+        let at = match edit.field {
+            Field::Packed | Field::Zoned => document.selected().start,
+            _ => document.selection.cursor - back as u64,
+        };
+        match at + bytes.len() as u64 <= document.len() {
+            true => Ok((at, bytes)),
+            false => Err(WriteError::TooLarge),
+        }
+    }
+
+    fn write_value(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let (Some(edit), Some(target)) = (&self.value_edit, self.target()) else {
+            return;
+        };
+        let Ok((at, bytes)) = self.value_bytes(edit, cx) else {
+            return;
+        };
+        self.value_edit = None;
+        self.focus.focus(window, cx);
+        let change = Change::new(at, bytes.len() as u64, Span::new(&bytes));
+        self.edit(
+            Edit {
+                change,
+                selection: target.selection,
+            },
+            cx,
+        );
+    }
+
+    fn render_value_field(
+        &self,
+        edit: &ValueEdit,
+        cx: &mut Context<Self>,
+    ) -> impl IntoElement + use<> {
+        let palette = cx.palette();
+        let bytes = self.value_bytes(edit, cx);
+        let (color, help) = match &bytes {
+            Ok((_, bytes)) => {
+                let bytes = shown_bytes(bytes, self.settings.uppercase);
+                let help = t!("inspector.writes", bytes = bytes);
+                (palette.fg_muted, help.into_owned())
+            }
+            Err(WriteError::NotValue) => (palette.danger, t!("inspector.not_value").into_owned()),
+            Err(WriteError::TooLarge) => (palette.danger, t!("inspector.too_large").into_owned()),
+            Err(WriteError::NotInEncoding(char)) => {
+                let error = hex_core::PatternError::NotInEncoding(*char);
+                (palette.danger, self.explain(&error))
+            }
+        };
+        v_flex()
+            .key_context(VALUE_FIELD)
+            .my(px(4.0))
+            .mx(px(PANEL_PADDING))
+            .gap(px(6.0))
+            .child(
+                h_flex()
+                    .child(
+                        div()
+                            .flex_none()
+                            .w(px(PANEL_LABEL_WIDTH))
+                            .text_size(px(12.0))
+                            .text_color(palette.fg_muted)
+                            .child(label(edit.field)),
+                    )
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_w_0()
+                            .font_family(cx.theme().mono_font_family.clone())
+                            .child(
+                                HoverInput::new(
+                                    "inspector-field",
+                                    &edit.input,
+                                    Input::new(&edit.input).h(px(VALUE_FIELD_HEIGHT)),
+                                )
+                                .invalid(bytes.is_err()),
+                            ),
+                    ),
+            )
+            .child(
+                div()
+                    .pl(px(PANEL_LABEL_WIDTH))
+                    .text_size(px(12.0))
+                    .text_color(color)
+                    .child(help),
+            )
     }
 
     fn render_order(&self, order: ByteOrder, cx: &mut Context<Self>) -> impl IntoElement + use<> {
@@ -197,13 +345,33 @@ impl AppView {
         };
         let (hover, pressed) = (palette.hover, palette.pressed);
         let copies = copied.is_some();
+        // What the bytes are not yet can be written when they are the ones selected.
+        let edits = self.target().is_some()
+            && can_write(field)
+            && match &found {
+                None => false,
+                Some(Value::Invalid) => matches!(field, Field::Packed | Field::Zoned),
+                Some(_) => true,
+            };
+        let now = copied.clone().unwrap_or_default();
         h_flex()
             .id(("inspector-value", field as usize))
             .h(px(PANEL_ROW_HEIGHT))
             .mx(px(6.0))
             .px(px(8.0))
             .rounded(px(RADIUS_SM))
-            .when_some(copied, |row, text| {
+            .when(edits, |row| {
+                row.cursor_pointer()
+                    .hover(move |style| style.bg(hover))
+                    .active(move |style| style.bg(pressed))
+                    .tooltip(|window, cx| {
+                        tooltip::Tooltip::new(t!("inspector.edit").into_owned()).build(window, cx)
+                    })
+                    .on_click(cx.listener(move |view, _, window, cx| {
+                        view.edit_value(field, now.clone(), window, cx)
+                    }))
+            })
+            .when_some(copied.filter(|_| !edits), |row, text| {
                 row.cursor_pointer()
                     .hover(move |style| style.bg(hover))
                     .active(move |style| style.bg(pressed))

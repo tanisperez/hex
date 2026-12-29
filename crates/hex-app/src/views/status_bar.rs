@@ -2,7 +2,7 @@
 
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
-use gpui_kit::component::menu::DropdownMenu as _;
+use gpui_kit::component::menu::{DropdownMenu as _, PopupMenuItem};
 use gpui_kit::component::*;
 use gpui_kit::prelude::*;
 use gpui_kit::*;
@@ -10,16 +10,20 @@ use hex_core::{copy, number};
 use rust_i18n::t;
 use telaio_app::number::format_integer;
 use telaio_app::window::WindowCorners as _;
-use telaio_ui::components::{MenuEntries, MenuItem};
+use telaio_ui::components::{MenuEntries, MenuItem, rich_menu_width};
 
 use crate::state::format;
 use crate::state::locale::plural;
 use crate::state::settings::{Choice as _, Columns};
+use crate::state::typing::Mode;
 use crate::theme::metrics::{
-    RADIUS_SM, STATUS_BAR_HEIGHT, STATUS_CONTROL_HEIGHT, STATUS_DETAILS_MIN_WINDOW,
+    CHANGES_SQUARE, MODE_MENU_WIDTH, RADIUS_SM, STATUS_BAR_HEIGHT, STATUS_CONTROL_HEIGHT,
+    STATUS_DETAILS_MIN_WINDOW,
 };
 use crate::theme::{Palette, PaletteExt};
 
+use super::document::{Busy, Work};
+use super::keys::with_hint;
 use super::root::AppView;
 use super::widgets::divider;
 
@@ -51,7 +55,7 @@ impl AppView {
         let Some(document) = self.document() else {
             return bar.into_any_element();
         };
-        if !document.has_bytes() {
+        if !document.shows_bytes() {
             return bar
                 .child(
                     div()
@@ -60,6 +64,10 @@ impl AppView {
                         .truncate()
                         .child(document.path.display().to_string()),
                 )
+                // An empty file has only a mode.
+                .when(document.buffer().is_some(), |bar| {
+                    bar.child(self.render_mode(cx))
+                })
                 .into_any_element();
         }
         let size = match document.records {
@@ -84,15 +92,8 @@ impl AppView {
         .child(self.render_encoding_status(cx))
         .child(divider(14.0, &palette).mx(px(4.0)))
         .child(div().px(px(7.0)).child(size))
-        .when(wide, |bar| {
-            bar.child(divider(14.0, &palette).mx(px(4.0))).child(
-                h_flex()
-                    .px(px(7.0))
-                    .gap(px(5.0))
-                    .child(Icon::new(IconName::Eye).with_size(px(13.0)))
-                    .child(t!("status.read_only").into_owned()),
-            )
-        })
+        .child(divider(14.0, &palette).mx(px(4.0)))
+        .child(self.render_mode(cx))
         .into_any_element()
     }
 
@@ -151,7 +152,65 @@ impl AppView {
                 .into_owned(),
             ));
         }
+        let changes = format::changes(document.counts());
+        if document.is_dirty() && !changes.is_empty() {
+            let palette = cx.palette();
+            details.push(
+                h_flex()
+                    .flex_none()
+                    .gap(px(6.0))
+                    .text_color(palette.fg)
+                    .child(
+                        div()
+                            .size(px(CHANGES_SQUARE))
+                            .rounded(px(2.0))
+                            .bg(palette.success),
+                    )
+                    .child(changes)
+                    .into_any_element(),
+            );
+        }
+        if let Some(Busy { work, running, .. }) = &document.busy {
+            let share = running.0.done() as f64 / document.len().max(1) as f64;
+            let share = format::percent(share.min(1.0));
+            details.push(text(
+                match work {
+                    Work::Saving => t!("status.saving", share = share),
+                    Work::Replacing => t!("status.replacing", share = share),
+                }
+                .into_owned(),
+            ));
+        }
         details
+    }
+
+    /// What the keys do, and the menu to change it.
+    fn render_mode(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+        let weak = cx.weak_entity();
+        let current = self
+            .document()
+            .map_or(Mode::default(), |document| document.mode);
+        status_button("status-mode", &cx.palette())
+            .icon(Icon::new(mode_icon(current)).with_size(px(13.0)))
+            .child(mode_name(current))
+            .dropdown_caret(true)
+            .tooltip(with_hint(
+                t!("mode.title"),
+                &crate::actions::ToggleInsert,
+                cx,
+            ))
+            .dropdown_menu_with_anchor(Anchor::BottomRight, move |menu, _, _| {
+                Mode::ALL
+                    .iter()
+                    .fold(rich_menu_width(menu, MODE_MENU_WIDTH), |menu, (mode, _)| {
+                        let weak = weak.clone();
+                        menu.item(
+                            mode_item(*mode, *mode == current).on_click(move |_, _, cx| {
+                                let _ = weak.update(cx, |view, cx| view.set_mode(*mode, cx));
+                            }),
+                        )
+                    })
+            })
     }
 
     fn render_columns(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
@@ -220,6 +279,77 @@ impl AppView {
                     .render(menu, window, cx)
             })
     }
+}
+
+fn mode_icon(mode: Mode) -> IconName {
+    match mode {
+        Mode::Overwrite => IconName::Pencil,
+        Mode::Insert => IconName::BetweenVerticalStart,
+        Mode::ReadOnly => IconName::Eye,
+    }
+}
+
+pub(super) fn mode_name(mode: Mode) -> String {
+    match mode {
+        Mode::Overwrite => t!("mode.overwrite"),
+        Mode::Insert => t!("mode.insert"),
+        Mode::ReadOnly => t!("mode.read_only"),
+    }
+    .into_owned()
+}
+
+/// A mode with what it does. telaio's `menu_described_item` has no mark for the one of now.
+fn mode_item(mode: Mode, on: bool) -> PopupMenuItem {
+    PopupMenuItem::element(move |_, cx| {
+        let palette = cx.palette();
+        let detail = match mode {
+            Mode::Overwrite => t!("mode.overwrite_detail"),
+            Mode::Insert => t!("mode.insert_detail"),
+            Mode::ReadOnly => t!("mode.read_only_detail"),
+        };
+        h_flex()
+            .flex_none()
+            // What gpui-component puts around an item.
+            .w(px(MODE_MENU_WIDTH - 26.0))
+            .items_start()
+            .gap(px(9.0))
+            .py(px(6.0))
+            .child(
+                div().mt(px(1.0)).flex_none().child(
+                    Icon::new(mode_icon(mode))
+                        .with_size(px(15.0))
+                        .text_color(match on {
+                            true => palette.accent_text,
+                            false => palette.fg_muted,
+                        }),
+                ),
+            )
+            .child(
+                v_flex()
+                    .flex_1()
+                    .min_w_0()
+                    .gap(px(2.0))
+                    .child(
+                        div()
+                            .font_weight(FontWeight::MEDIUM)
+                            .when(on, |name| name.text_color(palette.accent_text))
+                            .child(mode_name(mode)),
+                    )
+                    .child(
+                        div()
+                            .text_size(px(12.0))
+                            .text_color(palette.fg_muted)
+                            .child(detail.into_owned()),
+                    ),
+            )
+            .when(on, |row| {
+                row.child(
+                    Icon::new(IconName::Check)
+                        .with_size(px(14.0))
+                        .text_color(palette.accent_text),
+                )
+            })
+    })
 }
 
 fn status_button(id: &'static str, palette: &Palette) -> Button {

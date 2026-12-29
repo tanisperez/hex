@@ -9,11 +9,18 @@ pub struct Layout {
     pub per_row: u64,
     /// How many rows fit in the window, with the part of the last one.
     pub visible: f64,
+    /// Whether the cursor can go after the last byte, to insert there.
+    pub end: bool,
 }
 
 impl Layout {
+    /// How many places the cursor has.
+    pub fn places(&self) -> u64 {
+        self.len.saturating_add(u64::from(self.end))
+    }
+
     pub fn rows(&self) -> u64 {
-        self.len.div_ceil(self.per_row)
+        self.places().div_ceil(self.per_row)
     }
 
     /// The last row that can be the first on screen.
@@ -69,7 +76,7 @@ pub enum Step {
 impl Layout {
     /// Where the cursor goes. It stops at the ends of the file.
     pub fn step(&self, cursor: u64, step: Step) -> u64 {
-        let last = self.len.saturating_sub(1);
+        let last = self.places().saturating_sub(1);
         let row = self.per_row;
         let page = (self.visible.floor() as u64).max(1).saturating_mul(row);
         let start = cursor - cursor % row;
@@ -126,6 +133,11 @@ impl Selection {
         self.last() - self.first() + 1
     }
 
+    /// The offsets of its bytes in a file of `len`: the place after the last one has none.
+    pub fn range(&self, len: u64) -> std::ops::Range<u64> {
+        self.first().min(len)..self.last().saturating_add(1).min(len)
+    }
+
     /// Whether it is only the cursor.
     pub fn is_single(&self) -> bool {
         self.anchor == self.cursor
@@ -135,9 +147,9 @@ impl Selection {
         (self.first()..=self.last()).contains(&offset)
     }
 
-    /// Inside a file of `len` bytes.
-    pub fn within(&self, len: u64) -> Self {
-        let last = len.saturating_sub(1);
+    /// Inside a file with `places` for the cursor.
+    pub fn within(&self, places: u64) -> Self {
+        let last = places.saturating_sub(1);
         Selection {
             anchor: self.anchor.min(last),
             cursor: self.cursor.min(last),
@@ -156,6 +168,7 @@ mod tests {
             len,
             per_row: 16,
             visible: 10.5,
+            end: false,
         }
     }
 
@@ -204,6 +217,31 @@ mod tests {
         let empty = layout(0);
         assert_eq!(empty.step(0, Step::Down), 0);
         assert_eq!(empty.step(0, Step::End), 0);
+    }
+
+    #[test]
+    fn inserting_the_cursor_goes_after_the_last_byte() {
+        let file = Layout {
+            end: true,
+            ..layout(32)
+        };
+        assert_eq!(file.rows(), 3, "a row for it");
+        assert_eq!(file.range(0.0), 0..32);
+        assert_eq!(file.step(31, Step::Right), 32);
+        assert_eq!(file.step(32, Step::Right), 32);
+        assert_eq!(file.step(0, Step::End), 32);
+        assert_eq!(file.step(32, Step::Up), 16);
+        assert_eq!(Selection::at(32).within(file.places()).range(32), 32..32);
+        let last = Selection {
+            anchor: 30,
+            cursor: 32,
+        };
+        assert_eq!(last.range(32), 30..32);
+        let empty = Layout {
+            end: true,
+            ..layout(0)
+        };
+        assert_eq!(empty.rows(), 1);
     }
 
     #[test]

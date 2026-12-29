@@ -67,6 +67,32 @@ impl AppView {
         self.drag_map(event.position, taken, cx);
     }
 
+    /// The top and the height of what is not saved, in a map `height` pixels high.
+    fn change_places(&self, height: f32) -> Vec<(f32, f32)> {
+        let marked = self.settings.mark_changes;
+        let Some(document) = self.document().filter(|_| marked) else {
+            return Vec::new();
+        };
+        let Some(buffer) = document.buffer().filter(|buffer| buffer.edits.is_dirty()) else {
+            return Vec::new();
+        };
+        let share = document.len() as f64 / f64::from(height.max(1.0));
+        let mut places: Vec<(f32, f32)> = Vec::new();
+        for pixel in 0..height as u32 {
+            let at = |pixel: u32| (f64::from(pixel) * share) as u64;
+            // In a small file several pixels are the same byte.
+            let range = at(pixel)..at(pixel + 1).max(at(pixel) + 1);
+            if buffer.edits.has_changed(range) {
+                let top = pixel as f32;
+                match places.last_mut() {
+                    Some((start, height)) if *start + *height == top => *height += 1.0,
+                    _ => places.push((top, 1.0)),
+                }
+            }
+        }
+        places
+    }
+
     pub(super) fn render_map(&mut self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let palette = cx.palette();
         let colors = palette.bytes(self.settings.color_theme);
@@ -77,8 +103,9 @@ impl AppView {
         };
         let height = f32::from(self.map_area.get().size.height);
         let marks = self.hit_places(height);
+        let changes = self.change_places(height);
         let dragged = matches!(self.drag, Some(Drag::Map(_)));
-        let (hover, pressed) = (palette.hover, palette.pressed);
+        let (hover, pressed, changed) = (palette.hover, palette.pressed, palette.success);
         let thumb = self.thumb().map(|(top, thumb)| {
             div()
                 .id("map-thumb")
@@ -130,6 +157,13 @@ impl AppView {
                             );
                             let color = colors.of(*class).opacity(strength(*class));
                             window.paint_quad(fill(band, color));
+                        }
+                        for (top, height) in &changes {
+                            let mark = Bounds::new(
+                                point(bounds.left(), bounds.top() + px(*top)),
+                                size(bounds.size.width, px(height.max(MAP_MARK_HEIGHT))),
+                            );
+                            window.paint_quad(fill(mark, changed));
                         }
                         for mark in &marks {
                             let top = bounds.top() + px(*mark);

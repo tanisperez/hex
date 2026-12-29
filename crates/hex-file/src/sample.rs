@@ -4,7 +4,7 @@ use std::io;
 
 use hex_core::{Histogram, Map};
 
-use crate::{Progress, Source};
+use crate::{Progress, Snapshot};
 
 /// How many parts the map has.
 pub const MAP_PARTS: u64 = 512;
@@ -12,11 +12,11 @@ pub const MAP_PARTS: u64 = 512;
 const MAX_PART: u64 = 64 << 10;
 
 /// Reads the map, or `None` when it is stopped.
-pub fn sample(source: &Source, progress: &Progress) -> io::Result<Option<Map>> {
-    let count = MAP_PARTS.min(source.len());
+pub fn sample(snapshot: &Snapshot, progress: &Progress) -> io::Result<Option<Map>> {
+    let count = MAP_PARTS.min(snapshot.len());
     let at = |part: u64| {
         // In 128 bits: the size of a disk by the parts does not fit in 64.
-        let offset = u128::from(source.len()) * u128::from(part) / u128::from(count.max(1));
+        let offset = u128::from(snapshot.len()) * u128::from(part) / u128::from(count.max(1));
         offset as u64
     };
     let mut parts = Vec::with_capacity(count as usize);
@@ -26,7 +26,7 @@ pub fn sample(source: &Source, progress: &Progress) -> io::Result<Option<Map>> {
         }
         let (start, end) = (at(part), at(part + 1));
         let mut histogram = Histogram::default();
-        histogram.add(&source.read(start, (end - start).min(MAX_PART) as usize)?);
+        histogram.add(&snapshot.read(start, (end - start).min(MAX_PART) as usize)?);
         parts.push(histogram);
     }
     Ok(Some(Map::new(parts)))
@@ -39,12 +39,13 @@ mod tests {
     use pretty_assertions::assert_eq;
 
     use super::*;
+    use crate::Source;
 
     fn bands(content: &[u8]) -> Vec<(Class, usize)> {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("file");
         std::fs::write(&path, content).unwrap();
-        let source = Source::open(&path).unwrap();
+        let source = Snapshot::from(Source::open(&path).unwrap());
         let map = sample(&source, &Progress::default()).unwrap().unwrap();
         map.bands(Encoding::Ascii)
     }

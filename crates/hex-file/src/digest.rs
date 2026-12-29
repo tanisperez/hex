@@ -8,7 +8,7 @@ use md5::{Digest as _, Md5};
 use sha1::Sha1;
 use sha2::Sha256;
 
-use crate::{CHUNK, Progress, Source};
+use crate::{CHUNK, Progress, Snapshot};
 
 /// The checksums of a file, in hexadecimal, and its bytes.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -21,16 +21,16 @@ pub struct Report {
 }
 
 /// Reads the whole file, or `None` when it is stopped.
-pub fn report(source: &Source, progress: &Progress) -> io::Result<Option<Report>> {
+pub fn report(snapshot: &Snapshot, progress: &Progress) -> io::Result<Option<Report>> {
     let mut crc32 = crc32fast::Hasher::new();
     let (mut md5, mut sha1, mut sha256) = (Md5::new(), Sha1::new(), Sha256::new());
     let mut histogram = Histogram::default();
     let mut offset = 0;
-    while offset < source.len() {
+    while offset < snapshot.len() {
         if progress.is_stopped() {
             return Ok(None);
         }
-        let chunk = source.read(offset, CHUNK)?;
+        let chunk = snapshot.read(offset, CHUNK)?;
         crc32.update(&chunk);
         md5.update(&chunk);
         sha1.update(&chunk);
@@ -62,13 +62,14 @@ mod tests {
     use pretty_assertions::assert_eq;
 
     use super::*;
+    use crate::Source;
 
     #[test]
     fn known_checksums() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("file");
         std::fs::write(&path, b"abc").unwrap();
-        let source = Source::open(&path).unwrap();
+        let source = Snapshot::from(Source::open(&path).unwrap());
         let progress = Progress::default();
         let read = report(&source, &progress).unwrap().unwrap();
         assert_eq!(read.crc32, "352441C2");

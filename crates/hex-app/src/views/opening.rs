@@ -3,13 +3,14 @@
 use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+use std::time::Duration;
 
 use gpui_kit::assets::IconName;
 use gpui_kit::component::*;
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 use hex_core::{Encoding, detect};
-use hex_file::{FileError, Running, Source, sample};
+use hex_file::{Buffer, FileError, Running, Snapshot, Source, sample};
 use rust_i18n::t;
 use telaio_ui::components::{EmptyState, PrimaryButton, SecondaryButton};
 
@@ -17,6 +18,7 @@ use crate::state::format;
 use crate::state::launch::{absolute, name_of};
 use crate::state::pages::{Piece, wanted};
 use crate::state::settings::OpenAs;
+use crate::state::typing::Mode;
 use crate::theme::PaletteExt;
 use crate::theme::metrics::NOTICE_HEIGHT;
 
@@ -29,7 +31,9 @@ const SAMPLE: usize = 64 << 10;
 
 /// A file as it was read for the first time, or again.
 struct Opened {
-    source: Source,
+    buffer: Buffer,
+    /// Whether the system lets it be written.
+    writable: bool,
     piece: Piece,
     mark: Option<Encoding>,
     /// How much of it reads as EBCDIC, when it looks like it.
@@ -39,6 +43,9 @@ struct Opened {
 /// Blocking.
 fn open(path: &Path, seen: std::ops::Range<u64>) -> Result<Opened, FileError> {
     let source = Source::open(path)?;
+    let writable = source.can_write();
+    let buffer = Buffer::new(source);
+    let source = buffer.snapshot();
     let first = source.read(0, SAMPLE)?;
     // The same part that was on screen, so a file read again does not blink.
     let start = seen.start.min(source.len());
@@ -54,7 +61,8 @@ fn open(path: &Path, seen: std::ops::Range<u64>) -> Result<Opened, FileError> {
         },
         mark: detect::mark(&first),
         ebcdic: detect::ebcdic(&first),
-        source,
+        writable,
+        buffer,
     })
 }
 
@@ -107,8 +115,13 @@ impl AppView {
                     };
                     let id = self.next_id;
                     self.next_id += 1;
-                    self.documents
-                        .push(Document::new(id, path, encoding, length.into()));
+                    self.documents.push(Document::new(
+                        id,
+                        path,
+                        encoding,
+                        length.into(),
+                        self.settings.mode,
+                    ));
                     self.read_file(self.documents.len() - 1, true, cx);
                     self.documents.len() - 1
                 }
@@ -142,15 +155,19 @@ impl AppView {
                 document.opening = None;
                 document.notice = None;
                 document.search = None;
+                document.busy = None;
                 document.reading = None;
                 document.reading_near = None;
                 document.near = Piece::default();
                 match opened {
                     Ok(opened) => {
-                        let source = Arc::new(opened.source);
                         document.piece = opened.piece;
-                        document.content = Content::Ready(source.clone());
-                        document.selection = document.selection.within(source.len());
+                        document.selection = document.selection.within(opened.buffer.len());
+                        document.half = None;
+                        document.content = Content::Ready(opened.buffer);
+                        if first && !opened.writable {
+                            document.mode = Mode::ReadOnly;
+                        }
                         if first && detects {
                             match opened.mark {
                                 Some(mark) => document.encoding = mark,
@@ -162,7 +179,7 @@ impl AppView {
                                 }
                             }
                         }
-                        read_map(document, source, cx);
+                        read_map(document, Duration::ZERO, cx);
                     }
                     Err(error) => {
                         log::warn!("a file cannot be opened: {error}");
@@ -182,8 +199,9 @@ impl AppView {
         let sources: Vec<_> = self
             .documents
             .iter()
-            .filter(|document| document.notice != Some(Notice::Changed))
-            .filter_map(|document| Some((document.id, document.source()?.clone())))
+            // While it is being saved, it is Hex who changes it.
+            .filter(|document| document.notice != Some(Notice::Changed) && document.busy.is_none())
+            .filter_map(|document| Some((document.id, document.buffer()?.source().clone())))
             .collect();
         if sources.is_empty() {
             return;
@@ -202,8 +220,8 @@ impl AppView {
                     // It may have been read again meanwhile.
                     if let Some(document) = document
                         && document
-                            .source()
-                            .is_some_and(|now| Arc::ptr_eq(now, &source))
+                            .buffer()
+                            .is_some_and(|now| Arc::ptr_eq(now.source(), &source))
                     {
                         document.notice = Some(Notice::Changed);
                         cx.notify();
@@ -219,7 +237,7 @@ impl AppView {
         let Some(document) = self.document_mut() else {
             return;
         };
-        let Some(source) = document.source().cloned() else {
+        let Some(source) = document.snapshot() else {
             return;
         };
         let id = document.id;
@@ -288,6 +306,7 @@ impl AppView {
     pub(super) fn render_notice(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let palette = cx.palette();
         let document = self.document()?;
+        let mut second = None;
         let (icon, color, background, text, button) = match document.notice? {
             Notice::Ebcdic(share) => (
                 IconName::Info,
@@ -306,6 +325,25 @@ impl AppView {
                     this.set_encoding(this.settings.ebcdic, cx);
                 })),
             ),
+            // Its changes and the ones of the disk cannot be together.
+            Notice::Changed if document.is_dirty() => {
+                second = Some(
+                    notice_button("notice-save-as", t!("action.save_as"), palette.fg)
+                        .on_click(cx.listener(|this, _, window, cx| this.save_as(window, cx))),
+                );
+                (
+                    IconName::TriangleAlert,
+                    palette.warning,
+                    palette.warning_subtle,
+                    t!(
+                        "notice.conflict",
+                        name = name_of(&document.path),
+                        changes = format::unsaved(document.counts())
+                    ),
+                    notice_button("notice-reload", t!("notice.lose_mine"), palette.fg)
+                        .on_click(cx.listener(|this, _, _, cx| this.reload(cx))),
+                )
+            }
             Notice::Changed => (
                 IconName::TriangleAlert,
                 palette.warning,
@@ -331,6 +369,7 @@ impl AppView {
                 .child(Icon::new(icon).with_size(px(15.0)).text_color(color))
                 .child(div().flex_1().min_w_0().child(text.into_owned()))
                 .child(button)
+                .children(second)
                 .child(notice_close().on_click(cx.listener(|this, _, _, cx| {
                     if let Some(document) = this.document_mut() {
                         document.notice = None;
@@ -344,7 +383,7 @@ impl AppView {
 
 fn read_piece(
     id: u64,
-    source: Arc<Source>,
+    source: Snapshot,
     range: std::ops::Range<u64>,
     cx: &mut Context<AppView>,
     then: fn(&mut Document, Piece),
@@ -376,12 +415,20 @@ fn read_piece(
     })
 }
 
-/// Reads the map in the background. The one before stays until then.
-fn read_map(document: &mut Document, source: Arc<Source>, cx: &mut Context<AppView>) {
+/// Reads the map in the background, after a while when more changes may come. The one before stays
+/// until then.
+pub(super) fn read_map(document: &mut Document, after: Duration, cx: &mut Context<AppView>) {
+    let Some(source) = document.snapshot() else {
+        return;
+    };
     let id = document.id;
     let running = Running::default();
     let progress = running.0.clone();
-    let read = cx.background_spawn(async move { sample(&source, &progress) });
+    let timer = cx.background_executor().timer(after);
+    let read = cx.background_spawn(async move {
+        timer.await;
+        sample(&source, &progress)
+    });
     let task = cx.spawn(async move |this, cx| {
         let map = read.await;
         let _ = this.update(cx, |view, cx| {

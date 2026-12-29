@@ -61,15 +61,15 @@ _version: 2
   gl: "%{count} rexistros"
   it: "%{count} record"
 "empty.title":
-  en: "Open a file to see its bytes"
-  es: "Abre un archivo para ver sus bytes"
-  gl: "Abre un ficheiro para ver os seus bytes"
-  it: "Apri un file per vederne i byte"
+  en: "Open a file to see and edit its bytes"
+  es: "Abre un archivo para ver y editar sus bytes"
+  gl: "Abre un ficheiro para ver e editar os seus bytes"
+  it: "Apri un file per vederne e modificarne i byte"
 "empty.detail":
-  en: "Hex only reads: it never changes the file. Files can also be dropped on the window."
-  es: "Hex solo lee: nunca cambia el archivo. También se puede arrastrar a la ventana."
-  gl: "Hex só le: nunca cambia o ficheiro. Tamén se pode arrastrar á xanela."
-  it: "Hex legge soltanto: non modifica mai il file. Si può anche trascinare nella finestra."
+  en: "Nothing changes in the file until it is saved. It can also be dropped on the window."
+  es: "Nada cambia en el archivo hasta guardar. También se puede arrastrar a la ventana."
+  gl: "Nada cambia no ficheiro ata gardar. Tamén se pode arrastrar á xanela."
+  it: "Nel file non cambia nulla finché non si salva. Si può anche trascinare nella finestra."
 "empty.open":
   en: "Open a file"
   es: "Abrir un archivo"
@@ -81,10 +81,10 @@ _version: 2
   gl: "O ficheiro está baleiro"
   it: "Il file è vuoto"
 "empty.file_detail":
-  en: "It has no bytes to show."
-  es: "No tiene bytes que mostrar."
-  gl: "Non ten bytes que amosar."
-  it: "Non ha byte da mostrare."
+  en: "It has no bytes to show. They can be written in the Insert mode."
+  es: "No tiene bytes que mostrar. Se pueden escribir con el modo Insertar."
+  gl: "Non ten bytes que amosar. Pódense escribir co modo Inserir."
+  it: "Non ha byte da mostrare. Si possono scrivere in modalità Inserisci."
 "error.title":
   en: "%{name} cannot be read"
   es: "No se puede leer %{name}"
@@ -411,10 +411,10 @@ _version: 2
   gl: "Gardada en %{name}"
   it: "Salvata in %{name}"
 "save.same_file":
-  en: "It is the file that is open. Hex never changes it."
-  es: "Es el archivo que está abierto. Hex nunca lo cambia."
-  gl: "É o ficheiro que está aberto. Hex nunca o cambia."
-  it: "È il file aperto. Hex non lo modifica mai."
+  en: "It is the file that is open, and a part of it cannot take its place."
+  es: "Es el archivo que está abierto, y una parte no puede ocupar su lugar."
+  gl: "É o ficheiro que está aberto, e unha parte non pode ocupar o seu lugar."
+  it: "È il file aperto, e una sua parte non può prenderne il posto."
 "status.offset":
   en: "Offset"
   es: "Offset"
@@ -455,11 +455,6 @@ _version: 2
   es: "%{count} bytes por registro"
   gl: "%{count} bytes por rexistro"
   it: "%{count} byte per record"
-"status.read_only":
-  en: "Read only"
-  es: "Solo lectura"
-  gl: "Só lectura"
-  it: "Sola lettura"
 "encoding.search":
   en: "Number, country or name"
   es: "Número, país o nombre"
@@ -545,3 +540,263 @@ _version: 2
   es: "Reino Unido"
   gl: "Reino Unido"
   it: "Regno Unito"
+"mode.title":
+  en: "What the keys do"
+  es: "Qué hacen las teclas"
+  gl: "Que fan as teclas"
+  it: "Che cosa fanno i tasti"
+"mode.overwrite":
+  en: "Overwrite"
+  es: "Sobrescribir"
+  gl: "Sobrescribir"
+  it: "Sovrascrivi"
+"mode.overwrite_detail":
+  en: "What is typed takes the place of what is there. The size never changes."
+  es: "Lo que se escribe sustituye a lo que hay. El tamaño no cambia nunca."
+  gl: "O que se escribe substitúe o que hai. O tamaño non cambia nunca."
+  it: "Ciò che si scrive sostituisce ciò che c'è. La dimensione non cambia mai."
+"mode.insert":
+  en: "Insert"
+  es: "Insertar"
+  gl: "Inserir"
+  it: "Inserisci"
+"mode.insert_detail":
+  en: "What is typed goes in at the cursor and pushes the rest. Delete removes bytes."
+  es: "Lo que se escribe entra en el cursor y empuja el resto. Supr quita bytes."
+  gl: "O que se escribe entra no cursor e empurra o resto. Supr quita bytes."
+  it: "Ciò che si scrive entra nel cursore e sposta il resto. Canc toglie byte."
+"mode.read_only":
+  en: "Read only"
+  es: "Solo lectura"
+  gl: "Só lectura"
+  it: "Sola lettura"
+"mode.read_only_detail":
+  en: "The keys change nothing."
+  es: "Las teclas no cambian nada."
+  gl: "As teclas non cambian nada."
+  it: "I tasti non cambiano nulla."
+"changes.changed.one":
+  en: "%{count} byte changed"
+  es: "%{count} byte cambiado"
+  gl: "%{count} byte cambiado"
+  it: "%{count} byte cambiato"
+"changes.changed.other":
+  en: "%{count} bytes changed"
+  es: "%{count} bytes cambiados"
+  gl: "%{count} bytes cambiados"
+  it: "%{count} byte cambiati"
+"changes.inserted.one":
+  en: "%{count} byte inserted"
+  es: "%{count} byte insertado"
+  gl: "%{count} byte inserido"
+  it: "%{count} byte inserito"
+"changes.inserted.other":
+  en: "%{count} bytes inserted"
+  es: "%{count} bytes insertados"
+  gl: "%{count} bytes inseridos"
+  it: "%{count} byte inseriti"
+"changes.removed.one":
+  en: "%{count} byte removed"
+  es: "%{count} byte eliminado"
+  gl: "%{count} byte eliminado"
+  it: "%{count} byte eliminato"
+"changes.removed.other":
+  en: "%{count} bytes removed"
+  es: "%{count} bytes eliminados"
+  gl: "%{count} bytes eliminados"
+  it: "%{count} byte eliminati"
+"changes.unsaved.one":
+  en: "%{count} unsaved byte"
+  es: "%{count} byte sin guardar"
+  gl: "%{count} byte sen gardar"
+  it: "%{count} byte non salvato"
+"changes.unsaved.other":
+  en: "%{count} unsaved bytes"
+  es: "%{count} bytes sin guardar"
+  gl: "%{count} bytes sen gardar"
+  it: "%{count} byte non salvati"
+"notice.conflict":
+  en: "%{name} has changed on the disk, and there are %{changes} here."
+  es: "%{name} ha cambiado en el disco, y aquí hay %{changes}."
+  gl: "%{name} cambiou no disco, e aquí hai %{changes}."
+  it: "%{name} è cambiato sul disco, e qui ci sono %{changes}."
+"notice.lose_mine":
+  en: "Reload and lose mine"
+  es: "Recargar y perder los míos"
+  gl: "Recargar e perder os meus"
+  it: "Ricarica e perdi i miei"
+"reload.title":
+  en: "Reload and lose the changes?"
+  es: "¿Recargar y perder los cambios?"
+  gl: "Recargar e perder os cambios?"
+  it: "Ricaricare e perdere le modifiche?"
+"reload.text":
+  en: "The file is read again from the disk. What is not saved is lost, and cannot be undone."
+  es: "El archivo se lee otra vez del disco. Lo que no está guardado se pierde, y no se puede deshacer."
+  gl: "O ficheiro lese outra vez do disco. O que non está gardado pérdese, e non se pode desfacer."
+  it: "Il file viene riletto dal disco. Ciò che non è salvato va perso, e non si può annullare."
+"reload.confirm":
+  en: "Reload"
+  es: "Recargar"
+  gl: "Recargar"
+  it: "Ricarica"
+"inspector.edit":
+  en: "Change the value"
+  es: "Cambiar el valor"
+  gl: "Cambiar o valor"
+  it: "Cambia il valore"
+"inspector.writes":
+  en: "Writes %{bytes}. Enter changes it, Esc leaves it."
+  es: "Escribe %{bytes}. Intro lo cambia, Esc lo deja."
+  gl: "Escribe %{bytes}. Intro cámbiao, Esc déixao."
+  it: "Scrive %{bytes}. Invio lo cambia, Esc lo lascia."
+"inspector.not_value":
+  en: "It is not a value of this kind."
+  es: "No es un valor de este tipo."
+  gl: "Non é un valor deste tipo."
+  it: "Non è un valore di questo tipo."
+"inspector.too_large":
+  en: "It does not fit in its bytes."
+  es: "No cabe en sus bytes."
+  gl: "Non cabe nos seus bytes."
+  it: "Non entra nei suoi byte."
+"paste.not_hex":
+  en: "What was copied is not pairs of hexadecimal digits. Paste as text writes it as it is."
+  es: "Lo copiado no son pares de cifras hexadecimales. Pegar como texto lo escribe tal cual."
+  gl: "O copiado non son pares de cifras hexadecimais. Pegar como texto escríbeo tal cal."
+  it: "Ciò che è stato copiato non sono coppie di cifre esadecimali. Incolla come testo lo scrive com'è."
+"paste.cut":
+  en: "Only %{count} of the %{total} bytes fit: overwriting does not change the size."
+  es: "Solo han cabido %{count} de los %{total} bytes: al sobrescribir no cambia el tamaño."
+  gl: "Só couberon %{count} dos %{total} bytes: ao sobrescribir non cambia o tamaño."
+  it: "Sono entrati solo %{count} dei %{total} byte: sovrascrivendo la dimensione non cambia."
+"fill.kind.random":
+  en: "Random"
+  es: "Aleatorio"
+  gl: "Aleatorio"
+  it: "Casuale"
+"fill.repeats":
+  en: "Repeats %{bytes} in the %{count} bytes selected, from %{from} to %{to}."
+  es: "Repite %{bytes} en los %{count} bytes seleccionados, de %{from} a %{to}."
+  gl: "Repite %{bytes} nos %{count} bytes seleccionados, de %{from} a %{to}."
+  it: "Ripete %{bytes} nei %{count} byte selezionati, da %{from} a %{to}."
+"fill.random":
+  en: "Writes random bytes in the %{count} selected, from %{from} to %{to}."
+  es: "Escribe bytes al azar en los %{count} seleccionados, de %{from} a %{to}."
+  gl: "Escribe bytes ao chou nos %{count} seleccionados, de %{from} a %{to}."
+  it: "Scrive byte a caso nei %{count} selezionati, da %{from} a %{to}."
+"fill.empty":
+  en: "Write what is repeated."
+  es: "Escribe lo que se repite."
+  gl: "Escribe o que se repite."
+  it: "Scrivi ciò che si ripete."
+"fill.help":
+  en: "A series works too, such as C3 D6. It is cut at the end."
+  es: "También vale una serie, como C3 D6, que se corta al llegar al final."
+  gl: "Tamén vale unha serie, como C3 D6, que se corta ao chegar ao final."
+  it: "Va bene anche una serie, come C3 D6, che si taglia alla fine."
+"fill.confirm":
+  en: "Fill"
+  es: "Rellenar"
+  gl: "Encher"
+  it: "Riempi"
+"insert.help":
+  en: "How many bytes go in before the cursor. The rest of the file moves."
+  es: "Cuántos bytes entran antes del cursor. El resto del archivo se desplaza."
+  gl: "Cantos bytes entran antes do cursor. O resto do ficheiro desprázase."
+  it: "Quanti byte entrano prima del cursore. Il resto del file si sposta."
+"insert.place":
+  en: "They repeat %{bytes}, from %{offset}."
+  es: "Repiten %{bytes}, desde %{offset}."
+  gl: "Repiten %{bytes}, desde %{offset}."
+  it: "Ripetono %{bytes}, da %{offset}."
+"insert.invalid":
+  en: "Write a number of bytes."
+  es: "Escribe un número de bytes."
+  gl: "Escribe un número de bytes."
+  it: "Scrivi un numero di byte."
+"insert.confirm":
+  en: "Insert"
+  es: "Insertar"
+  gl: "Inserir"
+  it: "Inserisci"
+"action.replace_one":
+  en: "Replace"
+  es: "Reemplazar"
+  gl: "Substituír"
+  it: "Sostituisci"
+"action.replace_all":
+  en: "Replace all"
+  es: "Reemplazar todo"
+  gl: "Substituír todo"
+  it: "Sostituisci tutto"
+"replace.writes":
+  en: "Writes %{bytes}"
+  es: "Escribe %{bytes}"
+  gl: "Escribe %{bytes}"
+  it: "Scrive %{bytes}"
+"replace.spare.one":
+  en: "the spare byte is left blank"
+  es: "el byte que sobra queda en blanco"
+  gl: "o byte que sobra queda en branco"
+  it: "il byte in più resta vuoto"
+"replace.spare.other":
+  en: "the %{count} spare bytes are left blank"
+  es: "los %{count} bytes que sobran quedan en blanco"
+  gl: "os %{count} bytes que sobran quedan en branco"
+  it: "i %{count} byte in più restano vuoti"
+"replace.too_long.one":
+  en: "It has one byte more. Only the Insert mode changes the size."
+  es: "Tiene un byte más. Solo el modo Insertar cambia el tamaño."
+  gl: "Ten un byte máis. Só o modo Inserir cambia o tamaño."
+  it: "Ha un byte in più. Solo la modalità Inserisci cambia la dimensione."
+"replace.too_long.other":
+  en: "It has %{count} bytes more. Only the Insert mode changes the size."
+  es: "Tiene %{count} bytes más. Solo el modo Insertar cambia el tamaño."
+  gl: "Ten %{count} bytes máis. Só o modo Inserir cambia o tamaño."
+  it: "Ha %{count} byte in più. Solo la modalità Inserisci cambia la dimensione."
+"replace.done.one":
+  en: "One result replaced"
+  es: "Un resultado reemplazado"
+  gl: "Un resultado substituído"
+  it: "Un risultato sostituito"
+"replace.done.other":
+  en: "%{count} results replaced"
+  es: "%{count} resultados reemplazados"
+  gl: "%{count} resultados substituídos"
+  it: "%{count} risultati sostituiti"
+"replace.more":
+  en: "There are more."
+  es: "Quedan más."
+  gl: "Quedan máis."
+  it: "Ce ne sono altri."
+"save.failed":
+  en: "%{name} was not saved: %{reason}"
+  es: "No se ha guardado %{name}: %{reason}"
+  gl: "Non se gardou %{name}: %{reason}"
+  it: "%{name} non è stato salvato: %{reason}"
+"save.no_backup":
+  en: "%{name} was not saved, because the copy of the original could not be made: %{reason}"
+  es: "No se ha guardado %{name}, porque no se ha podido copiar el original: %{reason}"
+  gl: "Non se gardou %{name}, porque non se puido copiar o orixinal: %{reason}"
+  it: "%{name} non è stato salvato, perché non si è potuto copiare l'originale: %{reason}"
+"save.fixed":
+  en: "%{name} was not saved: the system does not let it be written whole. Save as writes it in another file."
+  es: "No se ha guardado %{name}: el sistema no deja escribirlo entero. Guardar como lo escribe en otro archivo."
+  gl: "Non se gardou %{name}: o sistema non deixa escribilo enteiro. Gardar como escríbeo noutro ficheiro."
+  it: "%{name} non è stato salvato: il sistema non permette di riscriverlo per intero. Salva con nome lo scrive in un altro file."
+"save.wait":
+  en: "%{name} is still being saved."
+  es: "%{name} todavía se está guardando."
+  gl: "%{name} aínda se está gardando."
+  it: "%{name} è ancora in fase di salvataggio."
+"status.saving":
+  en: "Saving, %{share}"
+  es: "Guardando, %{share}"
+  gl: "Gardando, %{share}"
+  it: "Salvataggio, %{share}"
+"status.replacing":
+  en: "Looking for what to replace, %{share}"
+  es: "Buscando qué reemplazar, %{share}"
+  gl: "Buscando que substituír, %{share}"
+  it: "Ricerca di cosa sostituire, %{share}"

@@ -35,6 +35,18 @@ fn groups(cx: &App) -> Vec<ShortcutGroup> {
             ],
         },
         ShortcutGroup {
+            title: t!("shortcuts.edit").into_owned(),
+            shortcuts: vec![
+                row("shortcuts.insert", &ToggleInsert),
+                row("action.undo", &Undo),
+                row("action.redo", &Redo),
+                row("shortcuts.replace", &Replace),
+                row("action.fill", &FillSelection),
+                row("action.paste", &Paste),
+                row("action.paste_text", &PasteText),
+            ],
+        },
+        ShortcutGroup {
             title: t!("shortcuts.view").into_owned(),
             shortcuts: vec![
                 row("shortcuts.records", &ToggleRecords),
@@ -60,6 +72,8 @@ fn groups(cx: &App) -> Vec<ShortcutGroup> {
             title: t!("shortcuts.file").into_owned(),
             shortcuts: vec![
                 row("action.open_file", &OpenFile),
+                row("action.save", &Save),
+                row("action.save_as", &SaveAs),
                 row("action.reload", &Reload),
                 row("action.information", &ShowInformation),
                 row("shortcuts.close_tab", &CloseTab),

@@ -40,6 +40,22 @@ actions!(
         CopyOffset,
         FindSelection,
         SaveSelection,
+        Save,
+        SaveAs,
+        Undo,
+        Redo,
+        /// Goes from writing over the bytes to inserting, and back.
+        ToggleInsert,
+        Delete,
+        DeleteBefore,
+        Cut,
+        /// Writes the bytes of the clipboard.
+        Paste,
+        PasteText,
+        FillSelection,
+        InsertBytes,
+        /// Opens the search with what goes in the place of the results.
+        Replace,
         ZoomIn,
         ZoomOut,
         ZoomReset,
@@ -57,6 +73,8 @@ pub struct Move {
 /// The key contexts of the bytes and of the search bar.
 pub const VIEWER: &str = "Viewer";
 pub const FIND_BAR: &str = "FindBar";
+/// A value of the inspector while it is written.
+pub const VALUE_FIELD: &str = "ValueField";
 
 /// Registers every key. The hints of the interface read them back ([`crate::views::keys`]).
 pub fn bind_keys(cx: &mut App) {
@@ -83,6 +101,21 @@ pub fn bind_keys(cx: &mut App) {
         KeyBinding::new("ctrl-f", Find, None),
         KeyBinding::new("f3", FindNext, None),
         KeyBinding::new("shift-f3", FindPrevious, None),
+        KeyBinding::new("ctrl-h", Replace, None),
+        KeyBinding::new("ctrl-s", Save, None),
+        KeyBinding::new("ctrl-shift-s", SaveAs, None),
+        KeyBinding::new("insert", ToggleInsert, viewer),
+        // The fields have their own, so these are only of the bytes.
+        KeyBinding::new("ctrl-z", Undo, viewer),
+        KeyBinding::new("ctrl-shift-z", Redo, viewer),
+        KeyBinding::new("ctrl-y", Redo, viewer),
+        KeyBinding::new("delete", Delete, viewer),
+        KeyBinding::new("backspace", DeleteBefore, viewer),
+        KeyBinding::new("ctrl-x", Cut, viewer),
+        KeyBinding::new("ctrl-v", Paste, viewer),
+        KeyBinding::new("ctrl-shift-v", PasteText, viewer),
+        KeyBinding::new("ctrl-l", FillSelection, viewer),
+        KeyBinding::new("escape", Dismiss, Some(VALUE_FIELD)),
         KeyBinding::new("escape", Dismiss, viewer),
         KeyBinding::new("escape", Dismiss, Some(FIND_BAR)),
         KeyBinding::new("tab", SwitchSide, viewer),

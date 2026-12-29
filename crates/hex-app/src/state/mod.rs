@@ -8,5 +8,6 @@ pub mod locale;
 pub mod pages;
 pub mod records;
 pub mod settings;
+pub mod typing;
 pub mod update;
 pub mod window;

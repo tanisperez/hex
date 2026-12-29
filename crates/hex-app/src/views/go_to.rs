@@ -5,7 +5,7 @@ use gpui_kit::component::input::InputState;
 use gpui_kit::component::*;
 use gpui_kit::prelude::*;
 use gpui_kit::*;
-use hex_core::offset;
+use hex_core::{copy, offset};
 use rust_i18n::t;
 use telaio_app::number::format_integer;
 use telaio_ui::components::{
@@ -19,13 +19,19 @@ use crate::state::settings::RECORD_LENGTH_RANGE;
 use crate::theme::PaletteExt;
 use crate::theme::metrics::MODAL_WIDTH_DEFAULT;
 
+use super::find::shown_bytes;
 use super::root::AppView;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Asked {
     Offset,
     RecordLength,
+    /// How many bytes to insert at the cursor.
+    Count,
 }
+
+/// The most bytes that are inserted at once.
+const MAX_INSERTED: u64 = 1 << 40;
 
 pub(super) struct Question {
     asked: Asked,
@@ -44,8 +50,14 @@ impl AppView {
         self.ask(Asked::RecordLength, length, window, cx);
     }
 
+    pub(super) fn ask_count(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.target().is_some_and(|target| target.insert) {
+            self.ask(Asked::Count, "16".into(), window, cx);
+        }
+    }
+
     fn ask(&mut self, asked: Asked, value: String, window: &mut Window, cx: &mut Context<Self>) {
-        if !self.has_bytes() || window.has_active_dialog(cx) {
+        if !(self.has_bytes() || asked == Asked::Count) || window.has_active_dialog(cx) {
             return;
         }
         let input = cx.new(|cx| InputState::new(window, cx).default_value(value));
@@ -92,6 +104,10 @@ impl AppView {
                     .contains(&(length as f32))
                     .then_some(length.into())
             }
+            Asked::Count => {
+                let count: u64 = text.trim().parse().ok()?;
+                (1..=MAX_INSERTED).contains(&count).then_some(count)
+            }
         }
     }
 
@@ -109,6 +125,17 @@ impl AppView {
         match asked {
             Asked::Offset => self.go(number, 1, cx),
             Asked::RecordLength => self.set_record_length(number, cx),
+            Asked::Count => self.insert_filler(number, cx),
+        }
+    }
+
+    fn insert_filler(&mut self, count: u64, cx: &mut Context<Self>) {
+        let (Some(target), Some(document)) = (self.target(), self.document()) else {
+            return;
+        };
+        let filler = self.settings.filler;
+        if let Some(span) = filler.span(document.encoding, target.at(), count) {
+            self.edit(target.insert(span), cx);
         }
     }
 
@@ -146,6 +173,12 @@ impl AppView {
                 t!("record_length.help"),
                 t!("record_length.confirm"),
             ),
+            Asked::Count => (
+                IconName::BetweenVerticalStart,
+                t!("action.insert_bytes"),
+                t!("insert.help"),
+                t!("insert.confirm"),
+            ),
         };
         let place = match (question.asked, number, self.document()) {
             (_, None, _) if empty => None,
@@ -161,6 +194,17 @@ impl AppView {
                 )
                 .into_owned(),
             )),
+            (Asked::Count, None, _) => Some((palette.danger, t!("insert.invalid").into_owned())),
+            (Asked::Count, Some(_), Some(document)) => {
+                let filler = self.settings.filler.bytes(document.encoding);
+                let uppercase = self.settings.uppercase;
+                let text = t!(
+                    "insert.place",
+                    bytes = shown_bytes(&filler, uppercase),
+                    offset = copy::offset(document.selection.first(), uppercase)
+                );
+                Some((palette.fg_muted, text.into_owned()))
+            }
             (Asked::Offset, Some(offset), Some(document)) => Some((
                 palette.fg_muted,
                 t!(

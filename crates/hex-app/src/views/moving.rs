@@ -39,7 +39,7 @@ impl AppView {
 
     /// Where the bytes of the file on screen go. `None` without bytes.
     pub(super) fn geometry(&self) -> Option<(Geometry, Layout)> {
-        let document = self.document().filter(|document| document.has_bytes())?;
+        let document = self.document().filter(|document| document.shows_bytes())?;
         let area = self.area.get().size;
         let (char, font) = (self.char_width, self.settings.hex_font_size);
         let len = document.len();
@@ -86,6 +86,7 @@ impl AppView {
             len,
             per_row: geometry.per_row(),
             visible: f64::from(height / geometry.row_height()),
+            end: document.is_inserting(),
         };
         Some((geometry, layout))
     }
@@ -105,12 +106,14 @@ impl AppView {
     }
 
     /// Selects from `anchor` to `cursor` and shows the cursor.
-    fn select(&mut self, selection: Selection, cx: &mut Context<Self>) {
+    pub(super) fn select(&mut self, selection: Selection, cx: &mut Context<Self>) {
+        self.value_edit = None;
         let Some((geometry, layout)) = self.geometry() else {
             return;
         };
         if let Some(document) = self.document_mut() {
-            document.selection = selection.within(layout.len);
+            document.half = None;
+            document.selection = selection.within(layout.places());
             document.top = layout.reveal(document.top, document.selection.cursor);
             let (from, to) = across(&geometry, &layout, document.side, selection.cursor);
             document.across.reveal(from, to);
@@ -226,7 +229,28 @@ impl AppView {
             Geometry::Hex(hex) => hex.column_at(x),
             Geometry::Records(records) => (records.column_at(x), document.side),
         };
-        Some(((row * layout.per_row + column).min(layout.len - 1), side))
+        Some((
+            (row * layout.per_row + column).min(layout.places() - 1),
+            side,
+        ))
+    }
+
+    /// Where the byte of the cursor is in the window.
+    pub(super) fn cursor_bounds(&self) -> Option<Bounds<Pixels>> {
+        let (geometry, layout) = self.geometry()?;
+        let document = self.document()?;
+        let cursor = document.selection.cursor;
+        let (from, to) = across(&geometry, &layout, document.side, cursor);
+        let left = match geometry {
+            Geometry::Hex(_) => 0.0,
+            Geometry::Records(records) => records.bytes_left(),
+        };
+        let row = (cursor / layout.per_row) as f64 - document.top;
+        let down = geometry.top() + row as f32 * geometry.row_height();
+        Some(Bounds::new(
+            self.area.get().origin + point(px(left + from - document.across.left()), px(down)),
+            size(px(to - from), px(geometry.row_height())),
+        ))
     }
 
     pub(super) fn press(

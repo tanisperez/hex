@@ -15,6 +15,8 @@ pub const HEADER_BUTTON_HEIGHT: f32 = 24.0;
 /// The bar that says something about the file.
 pub const NOTICE_HEIGHT: f32 = 38.0;
 pub const FIND_BAR_HEIGHT: f32 = 44.0;
+/// The row of the search with what goes in the place of the results.
+pub const REPLACE_BAR_HEIGHT: f32 = 40.0;
 pub const FIND_FIELD_WIDTH: f32 = 280.0;
 /// Narrowest window that shows the bytes that are being searched.
 pub const FIND_DETAIL_MIN_WINDOW: f32 = 960.0;
@@ -29,6 +31,11 @@ pub const MAP_WIDTH: f32 = 16.0;
 pub const MAP_INSET: f32 = 3.0;
 pub const MAP_THUMB_MIN: f32 = 20.0;
 pub const MAP_MARK_HEIGHT: f32 = 2.0;
+
+/// The square before the count of what is not saved.
+pub const CHANGES_SQUARE: f32 = 8.0;
+/// The menu with the modes of the keys.
+pub const MODE_MENU_WIDTH: f32 = 316.0;
 
 /// The inspector, or the results of a search.
 pub const PANEL_WIDTH: f32 = 320.0;

@@ -14,11 +14,12 @@ use rust_i18n::t;
 use crate::actions::*;
 use crate::state::launch::name_of;
 
+use super::editing::text_mark;
 use super::opening::reason;
 use super::root::AppView;
 
 /// The largest selection that is copied, and the largest that is searched.
-const MAX_COPY: u64 = 16 << 20;
+pub(super) const MAX_COPY: u64 = 16 << 20;
 pub(super) const MAX_NEEDLE: u64 = 1024;
 
 /// The notification that something is copied.
@@ -77,6 +78,10 @@ impl AppView {
         window.push_notification(done, cx);
     }
 
+    pub(super) fn copy_hex(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.copy_as(CopyFormat::Hex, window, cx);
+    }
+
     fn copy_as(&mut self, format: CopyFormat, window: &mut Window, cx: &mut Context<Self>) {
         let Some(encoding) = self.document().map(|document| document.encoding) else {
             return;
@@ -89,6 +94,8 @@ impl AppView {
             cx.spawn_in(window, async move |this, cx| {
                 let text = text.await;
                 let _ = this.update_in(cx, |view, window, cx| {
+                    // Pasted anywhere, these digits are bytes.
+                    view.copied = (format == CopyFormat::Hex).then(|| text_mark(&text));
                     view.put_in_clipboard(text, window, cx)
                 });
             })
@@ -107,18 +114,20 @@ impl AppView {
         let Some(document) = self.document().filter(|document| document.has_bytes()) else {
             return;
         };
-        let Some(source) = document.source().cloned() else {
+        let Some(source) = document.snapshot() else {
             return;
         };
-        let selection = document.selection;
-        if selection.count() > most {
+        let selected = document.selected();
+        let count = selected.end - selected.start;
+        if count == 0 {
+            return;
+        }
+        if count > most {
             let text = t!("copy.too_large").into_owned();
             window.push_notification(Notification::warning(text), cx);
             return;
         }
-        let read = cx.background_spawn(async move {
-            source.read(selection.first(), selection.count() as usize)
-        });
+        let read = cx.background_spawn(async move { source.read(selected.start, count as usize) });
         cx.spawn_in(window, async move |this, cx| {
             let bytes: io::Result<Vec<u8>> = read.await;
             let _ = this.update_in(cx, |view, window, cx| match bytes {
@@ -133,10 +142,13 @@ impl AppView {
         let Some(document) = self.document().filter(|document| document.has_bytes()) else {
             return;
         };
-        let Some(source) = document.source().cloned() else {
+        let Some(source) = document.snapshot() else {
             return;
         };
-        let selection = document.selection;
+        let selection = document.selected();
+        if selection.is_empty() {
+            return;
+        }
         let directory = document
             .path
             .parent()
@@ -145,7 +157,7 @@ impl AppView {
         let name = format!(
             "{}-{}.bin",
             name_of(&document.path),
-            copy::offset(selection.first(), self.settings.uppercase)
+            copy::offset(selection.start, self.settings.uppercase)
         );
         let asked = cx.prompt_for_new_path(&directory, Some(&name));
         cx.spawn_in(window, async move |this, cx| {
@@ -155,7 +167,12 @@ impl AppView {
             let name = name_of(&target);
             let saved = cx
                 .background_spawn(async move {
-                    export(&source, selection.first(), selection.count(), &target)
+                    export(
+                        &source,
+                        selection.start,
+                        selection.end - selection.start,
+                        &target,
+                    )
                 })
                 .await;
             let _ = this.update_in(cx, |_, window, cx| match saved {

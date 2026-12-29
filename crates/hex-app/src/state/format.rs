@@ -1,9 +1,11 @@
 //! Numbers and dates as text, in the language of the app.
 
 use chrono::DateTime;
-use hex_core::Value;
+use hex_core::{Counts, Value};
 use rust_i18n::t;
 use telaio_app::number::{format_decimal, format_integer};
+
+use super::locale::plural;
 
 /// `-1.013.044`, whatever its size.
 pub fn integer(value: i128) -> String {
@@ -64,6 +66,26 @@ fn figures(value: f64, digits: usize) -> String {
 /// `46 %` or `46%`, as each language writes it.
 pub fn percent(share: f64) -> String {
     t!("number.percent", value = (share * 100.0).round() as u64).into_owned()
+}
+
+/// `4 bytes changed, 2 inserted`: what is not saved. Empty when the file is the same.
+pub fn changes(counts: Counts) -> String {
+    let parts = [
+        ("changes.changed", counts.changed),
+        ("changes.inserted", counts.inserted),
+        ("changes.removed", counts.removed),
+    ];
+    let parts: Vec<String> = parts
+        .into_iter()
+        .filter(|(_, count)| *count > 0)
+        .map(|(key, count)| plural(key, count as usize))
+        .collect();
+    parts.join(", ")
+}
+
+/// `4 unsaved bytes`, for a sentence.
+pub fn unsaved(counts: Counts) -> String {
+    plural("changes.unsaved", counts.total() as usize)
 }
 
 /// A value of the inspector. `None` when the bytes are not one.
@@ -138,6 +160,18 @@ mod tests {
         assert_eq!(text(Value::Character(' ')), " ");
         assert_eq!(text(Value::Bits(0xa5)), "1010 0101");
         assert_eq!(plain(&Value::Invalid), None);
+    }
+
+    #[test]
+    fn what_is_not_saved() {
+        let counts = |changed, inserted, removed| Counts {
+            changed,
+            inserted,
+            removed,
+        };
+        assert_eq!(changes(counts(4, 0, 0)), "4 bytes changed");
+        assert_eq!(changes(counts(1, 0, 3)), "1 byte changed, 3 bytes removed");
+        assert_eq!(changes(Counts::default()), "");
     }
 
     #[test]

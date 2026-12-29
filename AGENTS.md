@@ -18,8 +18,9 @@ read the live page before changing it or writing UI, never a local copy.
 ## Decisions taken (2026-12-29)
 
 - Name **Hex**, binary and package `hex`, app id `codes.tanis.hex`, prefix `HEX_`.
-- **Hex only reads.** It never writes in an open file. The only file it writes for the user is the
-  one of "Save the selection to a file", and never over the open one.
+- **Hex edits, and nothing changes in the file until it is saved.** The changes live in memory over the
+  file (`hex-core/src/edit.rs`). Up to 16 MB of changes that do not move anything are written over it;
+  the rest writes another file that takes its name. A `.bak` that is there is never replaced.
 - 20 encodings in three groups: the most common ones, EBCDIC and others. The preferred page of EBCDIC
   is 1145, Spain with €.
 - Opening a file never guesses in silence: one that looks like EBCDIC gets a notice with a button. Only
@@ -36,7 +37,7 @@ read the live page before changing it or writing UI, never a local copy.
 
 ## Architecture
 
-See `docs/architecture.md`. In short: `hex-core` (no IO), `hex-file` (reads files, no gpui), `hex-cli`,
+See `docs/architecture.md`. In short: `hex-core` (no IO), `hex-file` (reads and saves files, no gpui), `hex-cli`,
 and `hex-app` with `state/` and `views/`.
 
 ## Rules
@@ -61,8 +62,8 @@ checksums. MD5 and SHA-1 only identify a file, nothing trusts them.
 ## Testing
 
 - `HEX_LOG=debug` raises the level of the log, which is in `~/.local/state/hex/`.
-- `HEX_OPEN` starts in a part of the app: `records`, `find`, `go-to`, `information`, `encodings`, or
-  `settings-appearance`, `-view`, `-text`, `-shortcuts` and `-about`.
+- `HEX_OPEN` starts in a part of the app: `records`, `find`, `replace`, `insert`, `fill`, `go-to`,
+  `information`, `encodings`, or `settings-appearance`, `-view`, `-text`, `-editing`, `-shortcuts` and `-about`.
 - An app under test runs with its own `XDG_CONFIG_HOME`, `XDG_STATE_HOME`, `XDG_CACHE_HOME` and
   `XDG_DATA_HOME`.
 - In the headless sway a window is active only while a keyboard is there, that is, while `wtype` runs.

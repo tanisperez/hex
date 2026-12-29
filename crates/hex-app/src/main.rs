@@ -83,6 +83,13 @@ fn main() -> ExitCode {
                     log::debug!("first frame after {} ms", start.elapsed().as_millis());
                 });
                 remember_window_size(saved, &view, window, cx);
+                // What is not saved is asked about before the window closes.
+                let closing = view.downgrade();
+                window.on_window_should_close(cx, move |window, cx| {
+                    closing
+                        .update(cx, |view, cx| view.should_close(window, cx))
+                        .unwrap_or(true)
+                });
                 // Always listening: Settings can switch to "System" at any time.
                 let weak = view.downgrade();
                 window::follow_system_appearance(window, move |cx| {

@@ -251,7 +251,57 @@ _version: 2
   gl: "As teclas que moven o cursor funcionan mentres non se escribe nun campo."
   it: "I tasti che muovono il cursore funzionano quando non si scrive in un campo."
 "about.detail":
-  en: "A light hex viewer that also reads EBCDIC. Your files stay on your computer: on its own it only connects to GitHub, to look for a new version, and only in builds with the updater."
-  es: "Un visor hexadecimal ligero que también lee EBCDIC. Tus archivos se quedan en tu equipo: por su cuenta solo se conecta a GitHub para buscar una versión nueva, y solo en las compilaciones con el actualizador."
-  gl: "Un visor hexadecimal lixeiro que tamén le EBCDIC. Os teus ficheiros quedan no teu equipo: pola súa conta só se conecta a GitHub para buscar unha versión nova, e só nas compilacións co actualizador."
-  it: "Un visualizzatore esadecimale leggero che legge anche EBCDIC. I tuoi file restano sul tuo computer: da solo si collega solo a GitHub, per cercare una nuova versione, e solo nelle build con l'aggiornamento."
+  en: "A light hex editor that also reads EBCDIC. Your files stay on your computer: on its own it only connects to GitHub, to look for a new version, and only in builds with the updater."
+  es: "Un editor hexadecimal ligero que también lee EBCDIC. Tus archivos se quedan en tu equipo: por su cuenta solo se conecta a GitHub para buscar una versión nueva, y solo en las compilaciones con el actualizador."
+  gl: "Un editor hexadecimal lixeiro que tamén le EBCDIC. Os teus ficheiros quedan no teu equipo: pola súa conta só se conecta a GitHub para buscar unha versión nova, e só nas compilacións co actualizador."
+  it: "Un editor esadecimale leggero che legge anche EBCDIC. I tuoi file restano sul tuo computer: da solo si collega solo a GitHub, per cercare una nuova versione, e solo nelle build con l'aggiornamento."
+"settings.category.editing":
+  en: "Editing"
+  es: "Edición"
+  gl: "Edición"
+  it: "Modifica"
+"settings.edit_mode":
+  en: "When a file opens"
+  es: "Al abrir un archivo"
+  gl: "Ao abrir un ficheiro"
+  it: "All'apertura di un file"
+"settings.edit_mode_detail":
+  en: "The mode it starts in. In none of them does the file change until it is saved."
+  es: "El modo de partida. En ninguno cambia el archivo hasta guardar."
+  gl: "O modo de partida. En ningún cambia o ficheiro ata gardar."
+  it: "La modalità iniziale. In nessuna il file cambia finché non si salva."
+"settings.backup":
+  en: "Backup"
+  es: "Copia de seguridad"
+  gl: "Copia de seguridade"
+  it: "Copia di sicurezza"
+"settings.backup_detail":
+  en: "The first save leaves the original beside the file, with .bak at the end of its name. Files over 1 GB are not copied."
+  es: "La primera vez que se guarda, deja el original al lado, terminado en .bak. Los de más de 1 GB no se copian."
+  gl: "A primeira vez que se garda, deixa o orixinal ao lado, rematado en .bak. Os de máis de 1 GB non se copian."
+  it: "Al primo salvataggio lascia accanto l'originale, che finisce in .bak. I file oltre 1 GB non si copiano."
+"settings.mark_changes":
+  en: "Mark what has changed"
+  es: "Marcar lo que ha cambiado"
+  gl: "Marcar o que cambiou"
+  it: "Segna ciò che è cambiato"
+"settings.mark_changes_detail":
+  en: "In green in the bytes, in the text and in the map, until it is saved."
+  es: "En verde en los bytes, en el texto y en el mapa, hasta guardar."
+  gl: "En verde nos bytes, no texto e no mapa, ata gardar."
+  it: "In verde nei byte, nel testo e nella mappa, finché non si salva."
+"settings.filler":
+  en: "Filler byte"
+  es: "Byte de relleno"
+  gl: "Byte de recheo"
+  it: "Byte di riempimento"
+"settings.filler_detail":
+  en: "The one Delete leaves when overwriting, and the one that completes a shorter text."
+  es: "El que deja Supr al sobrescribir, y el que completa un texto más corto."
+  gl: "O que deixa Supr ao sobrescribir, e o que completa un texto máis curto."
+  it: "Quello che lascia Canc quando si sovrascrive, e quello che completa un testo più corto."
+"settings.filler.space":
+  en: "Space of the encoding"
+  es: "Espacio de la codificación"
+  gl: "Espazo da codificación"
+  it: "Spazio della codifica"

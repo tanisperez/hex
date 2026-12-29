@@ -185,3 +185,78 @@ _version: 2
   es: "Pestaña siguiente"
   gl: "Lapela seguinte"
   it: "Scheda successiva"
+"action.save":
+  en: "Save"
+  es: "Guardar"
+  gl: "Gardar"
+  it: "Salva"
+"action.save_as":
+  en: "Save as"
+  es: "Guardar como"
+  gl: "Gardar como"
+  it: "Salva con nome"
+"action.undo":
+  en: "Undo"
+  es: "Deshacer"
+  gl: "Desfacer"
+  it: "Annulla l'ultima modifica"
+"action.redo":
+  en: "Redo"
+  es: "Rehacer"
+  gl: "Refacer"
+  it: "Ripeti"
+"action.cut":
+  en: "Cut"
+  es: "Cortar"
+  gl: "Cortar"
+  it: "Taglia"
+"action.copy_as":
+  en: "Copy as"
+  es: "Copiar como"
+  gl: "Copiar como"
+  it: "Copia come"
+"action.paste":
+  en: "Paste"
+  es: "Pegar"
+  gl: "Pegar"
+  it: "Incolla"
+"action.paste_text":
+  en: "Paste as text"
+  es: "Pegar como texto"
+  gl: "Pegar como texto"
+  it: "Incolla come testo"
+"action.fill":
+  en: "Fill the selection"
+  es: "Rellenar la selección"
+  gl: "Encher a selección"
+  it: "Riempi la selezione"
+"action.clear":
+  en: "Clear"
+  es: "Vaciar"
+  gl: "Baleirar"
+  it: "Svuota"
+"action.delete":
+  en: "Delete"
+  es: "Eliminar"
+  gl: "Eliminar"
+  it: "Elimina"
+"action.insert_bytes":
+  en: "Insert bytes"
+  es: "Insertar bytes"
+  gl: "Inserir bytes"
+  it: "Inserisci byte"
+"shortcuts.edit":
+  en: "Edit"
+  es: "Editar"
+  gl: "Editar"
+  it: "Modifica"
+"shortcuts.insert":
+  en: "Overwrite or insert"
+  es: "Sobrescribir o insertar"
+  gl: "Sobrescribir ou inserir"
+  it: "Sovrascrivi o inserisci"
+"shortcuts.replace":
+  en: "Find and replace"
+  es: "Buscar y reemplazar"
+  gl: "Buscar e substituír"
+  it: "Cerca e sostituisci"

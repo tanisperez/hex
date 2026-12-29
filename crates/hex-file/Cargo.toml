@@ -1,6 +1,6 @@
 [package]
 name = "hex-file"
-description = "What Hex does with the files: read, search, summarize and copy a part of one. No gpui."
+description = "What Hex does with the files: read, change, save, search and summarize them. No gpui."
 version.workspace = true
 edition.workspace = true
 publish.workspace = true

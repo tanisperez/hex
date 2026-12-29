@@ -13,6 +13,7 @@ use crate::actions::*;
 use crate::theme::metrics::HEADER_HEIGHT;
 use crate::theme::{BytePalette, PaletteExt};
 
+use super::document::Document;
 use super::paint::{Geometry, Painter};
 use super::root::AppView;
 use super::scrollbars::across_scrollbar;
@@ -27,16 +28,17 @@ impl AppView {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> AnyElement {
-        if !self.has_bytes() {
-            return div()
+        if !self.document().is_some_and(Document::shows_bytes) {
+            let viewer = div()
                 .id("viewer")
                 .key_context(VIEWER)
                 .track_focus(&self.focus)
                 .flex_1()
                 .min_h_0()
                 .flex()
-                .child(self.render_no_bytes(cx))
-                .into_any_element();
+                .child(self.render_no_bytes(cx));
+            // An empty file can go back to what it was, and start to insert.
+            return self.edit_actions(viewer, cx).into_any_element();
         }
         let panel = match (self.find.open, self.settings.show_inspector) {
             (true, _) if self.shows_results() => Some(self.render_results(cx)),
@@ -88,6 +90,12 @@ impl AppView {
             selection: document.selection,
             side: document.side,
             hits: self.hits_in(&seen),
+            insert: document.is_inserting(),
+            half: document.half,
+            changed: match document.buffer() {
+                Some(buffer) if self.settings.mark_changes => buffer.edits.changed(seen.clone()),
+                _ => Vec::new(),
+            },
             colors: palette.bytes(self.settings.color_theme),
             palette: (*palette).clone(),
             font: font(cx.theme().mono_font_family.clone()),
@@ -143,6 +151,7 @@ impl AppView {
                 }))
         };
 
+        let (keys, view) = (self.focus.clone(), cx.entity());
         let weak = cx.weak_entity();
         let bytes = MenuArea::new("bytes-menu", move |menu, window, cx| match weak.upgrade() {
             Some(view) => {
@@ -169,7 +178,11 @@ impl AppView {
                 .child(
                     canvas(
                         |_, _, _| {},
-                        move |bounds, (), window, cx| painter.paint(bounds, window, cx),
+                        move |bounds, (), window, cx| {
+                            let input = ElementInputHandler::new(bounds, view.clone());
+                            window.handle_input(&keys, input, cx);
+                            painter.paint(bounds, window, cx)
+                        },
                     )
                     .absolute()
                     .size_full(),
@@ -189,6 +202,7 @@ impl AppView {
             .on_action(cx.listener(|this, _: &SwitchSide, _, cx| this.switch_side(cx)))
             .on_action(cx.listener(|this, _: &SelectAll, _, cx| this.select_all(cx)))
             .map(|viewer| self.copy_actions(viewer, window, cx))
+            .map(|viewer| self.edit_actions(viewer, cx))
             .child(header)
             .child(
                 div()

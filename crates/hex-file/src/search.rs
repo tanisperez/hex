@@ -4,7 +4,7 @@ use std::io;
 
 use memchr::memmem::Finder;
 
-use crate::{CHUNK, Progress, Source};
+use crate::{CHUNK, Progress, Snapshot};
 
 /// The most results that are kept.
 pub const MAX_HITS: usize = 10_000;
@@ -30,36 +30,74 @@ pub struct Found {
     pub more: bool,
 }
 
+/// Every place with the bytes, only where, up to `most`: what a replacement changes. `None` when it
+/// is stopped.
+pub fn places(
+    snapshot: &Snapshot,
+    needle: &[u8],
+    most: usize,
+    progress: &Progress,
+) -> io::Result<Option<(Vec<u64>, bool)>> {
+    let mut places = Vec::new();
+    let more = scan(snapshot, needle, progress, |offset| {
+        let room = places.len() < most;
+        if room {
+            places.push(offset);
+        }
+        Ok(room)
+    })?;
+    Ok((!progress.is_stopped()).then_some((places, more)))
+}
+
 /// Looks for `needle`, which is not empty. Stopped, it returns what it had found.
-pub fn search(source: &Source, needle: &[u8], progress: &Progress) -> io::Result<Found> {
+pub fn search(snapshot: &Snapshot, needle: &[u8], progress: &Progress) -> io::Result<Found> {
     let mut found = Found::default();
-    if needle.is_empty() || needle.len() as u64 > source.len() {
-        return Ok(found);
+    found.more = scan(snapshot, needle, progress, |offset| {
+        if found.hits.len() == MAX_HITS {
+            return Ok(false);
+        }
+        found.hits.push(hit(snapshot, offset)?);
+        Ok(true)
+    })?;
+    Ok(found)
+}
+
+/// A result, with the bytes around it.
+pub fn hit(snapshot: &Snapshot, offset: u64) -> io::Result<Hit> {
+    let before = offset.min(CONTEXT_BEFORE as u64) as usize;
+    Ok(Hit {
+        offset,
+        context: snapshot.read(offset - before as u64, before + CONTEXT_AFTER)?,
+        before,
+    })
+}
+
+/// Gives every place in order until `take` wants no more. Returns whether it stopped there.
+fn scan(
+    snapshot: &Snapshot,
+    needle: &[u8],
+    progress: &Progress,
+    mut take: impl FnMut(u64) -> io::Result<bool>,
+) -> io::Result<bool> {
+    if needle.is_empty() || needle.len() as u64 > snapshot.len() {
+        return Ok(false);
     }
     let finder = Finder::new(needle);
     let mut start = 0;
-    while start + needle.len() as u64 <= source.len() && !progress.is_stopped() {
+    while start + needle.len() as u64 <= snapshot.len() && !progress.is_stopped() {
         // A result that starts in this chunk may end in the next one.
-        let chunk = source.read(start, CHUNK + needle.len() - 1)?;
+        let chunk = snapshot.read(start, CHUNK + needle.len() - 1)?;
         let mut from = 0;
         while let Some(place) = finder.find(&chunk[from..]) {
-            let offset = start + (from + place) as u64;
-            if found.hits.len() == MAX_HITS {
-                found.more = true;
-                return Ok(found);
+            if !take(start + (from + place) as u64)? {
+                return Ok(true);
             }
-            let before = offset.min(CONTEXT_BEFORE as u64) as usize;
-            found.hits.push(Hit {
-                offset,
-                context: source.read(offset - before as u64, before + CONTEXT_AFTER)?,
-                before,
-            });
             from += place + needle.len();
         }
         start += CHUNK.max(from) as u64;
-        progress.set(start.min(source.len()));
+        progress.set(start.min(snapshot.len()));
     }
-    Ok(found)
+    Ok(false)
 }
 
 #[cfg(test)]
@@ -68,12 +106,13 @@ mod tests {
     use pretty_assertions::assert_eq;
 
     use super::*;
+    use crate::Source;
 
     fn find(content: &[u8], needle: &[u8]) -> Found {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("file");
         std::fs::write(&path, content).unwrap();
-        let source = Source::open(&path).unwrap();
+        let source = Snapshot::from(Source::open(&path).unwrap());
         search(&source, needle, &Progress::default()).unwrap()
     }
 
@@ -114,7 +153,27 @@ mod tests {
         std::fs::write(&path, b"abab").unwrap();
         let progress = Progress::default();
         progress.stop();
-        let found = search(&Source::open(&path).unwrap(), b"ab", &progress).unwrap();
+        let found = search(
+            &Snapshot::from(Source::open(&path).unwrap()),
+            b"ab",
+            &progress,
+        )
+        .unwrap();
         assert_eq!(found, Found::default());
+    }
+
+    #[test]
+    fn only_the_places() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("file");
+        std::fs::write(&path, b"abcabcab").unwrap();
+        let snapshot = Snapshot::from(Source::open(&path).unwrap());
+        let progress = Progress::default();
+        let look = |most| places(&snapshot, b"ab", most, &progress).unwrap();
+        assert_eq!(look(10), Some((vec![0, 3, 6], false)));
+        assert_eq!(look(3), Some((vec![0, 3, 6], false)));
+        assert_eq!(look(2), Some((vec![0, 3], true)));
+        progress.stop();
+        assert_eq!(look(10), None);
     }
 }

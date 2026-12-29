@@ -11,6 +11,7 @@ use telaio_ui::ColorTheme;
 
 use super::config::config_dir;
 use super::locale::LanguageChoice;
+use super::typing::Mode;
 
 pub use telaio_app::logging::LogLevel;
 
@@ -201,6 +202,19 @@ impl Choice for OrderChoice {
     ];
 }
 
+/// The byte in the place of one that is deleted without inserting.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Filler {
+    Zero,
+    /// The space of the encoding of the file.
+    #[default]
+    Space,
+}
+
+impl Choice for Filler {
+    const ALL: &'static [(Self, &'static str)] = &[(Filler::Zero, "00"), (Filler::Space, "space")];
+}
+
 /// Writes a color theme as its key (`blue_moon`, `indigo`, `graphite`).
 fn color_theme<S: serde::Serializer>(theme: &ColorTheme, to: S) -> Result<S::Ok, S::Error> {
     to.serialize_str(theme.key())
@@ -252,6 +266,15 @@ pub struct Settings {
     pub byte_order: OrderChoice,
     /// The first length of the records of a file, clamped to [`RECORD_LENGTH_RANGE`].
     pub record_length: f32,
+    /// What the keys do in a file that opens.
+    #[serde(serialize_with = "as_key")]
+    pub mode: Mode,
+    /// Whether the first save of a file leaves a copy of the original.
+    pub backup: bool,
+    /// Whether the bytes that are not saved have a mark.
+    pub mark_changes: bool,
+    #[serde(serialize_with = "as_key")]
+    pub filler: Filler,
     /// Whether Hex looks for a new version, in the builds with the updater.
     pub check_updates: bool,
     pub log_level: LogLevel,
@@ -281,6 +304,10 @@ impl Default for Settings {
             encoding: Encoding::Ascii,
             byte_order: OrderChoice::default(),
             record_length: 80.0,
+            mode: Mode::default(),
+            backup: true,
+            mark_changes: true,
+            filler: Filler::default(),
             check_updates: true,
             log_level: LogLevel::default(),
         }
@@ -384,6 +411,10 @@ fn parse_settings(content: &str) -> Settings {
     set(&mut s.byte_order, choice(text("byte_order")));
     let length = number("record_length", RECORD_LENGTH_RANGE);
     set(&mut s.record_length, length.map(f32::round));
+    set(&mut s.mode, choice(text("mode")));
+    set(&mut s.backup, flag("backup"));
+    set(&mut s.mark_changes, flag("mark_changes"));
+    set(&mut s.filler, choice(text("filler")));
     set(&mut s.check_updates, flag("check_updates"));
     set(
         &mut s.log_level,
@@ -424,6 +455,10 @@ mod tests {
             encoding: Encoding::Utf8,
             byte_order: OrderChoice::Big,
             record_length: 133.0,
+            mode: Mode::ReadOnly,
+            backup: false,
+            mark_changes: false,
+            filler: Filler::Zero,
             check_updates: false,
             log_level: LogLevel::Debug,
         };

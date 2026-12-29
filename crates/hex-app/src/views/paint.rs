@@ -11,6 +11,7 @@ use hex_core::{Class, Encoding, Glyph, Text, copy};
 use crate::state::geometry::{HexGeometry, RecordGeometry, Side, ruler};
 use crate::state::pages::Piece;
 use crate::state::settings::OffsetStyle;
+use crate::state::typing::Half;
 use crate::theme::{ByteColors, Palette};
 
 /// The corner of what is behind the bytes selected.
@@ -18,6 +19,11 @@ const MARK_RADIUS: f32 = 4.0;
 /// How much smaller than its place the mark of a byte is, across and down.
 const MARK_INSET_X: f32 = 3.0;
 const MARK_INSET_Y: f32 = 1.0;
+/// The line under the bytes that are not saved, and the one under the digit that is missing.
+const CHANGE_LINE: f32 = 2.0;
+const HALF_LINE: f32 = 3.0;
+/// The cursor between two bytes, when inserting.
+const CARET_WIDTH: f32 = 2.0;
 /// The digits under each character of a record are softer than it.
 const DIGIT_OPACITY: f32 = 0.72;
 
@@ -53,14 +59,17 @@ impl Geometry {
 }
 
 /// What is behind a byte.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 enum Mark {
+    #[default]
     None,
     Selected,
     /// The byte of the cursor, in the side that has it.
     Cursor,
     /// The same byte in the other side.
     Mirror,
+    /// The byte of the cursor while its second digit is missing.
+    Half,
     Hit,
     CurrentHit,
 }
@@ -83,6 +92,11 @@ pub(super) struct Painter {
     pub selection: Selection,
     pub side: Side,
     pub hits: Hits,
+    /// Whether the cursor is between two bytes.
+    pub insert: bool,
+    pub half: Option<Half>,
+    /// What is not saved, in order, of the part on screen.
+    pub changed: Vec<Range<u64>>,
     pub colors: ByteColors,
     pub palette: Palette,
     pub font: Font,
@@ -146,6 +160,15 @@ impl Painter {
         if current.is_some_and(|range| range.contains(&offset)) {
             return Mark::CurrentHit;
         }
+        if self.half.is_some_and(|half| half.at == offset) {
+            return match side {
+                Side::Hex => Mark::Half,
+                Side::Text => Mark::Mirror,
+            };
+        }
+        if self.has_caret() && self.selection.contains(offset) {
+            return Mark::None;
+        }
         if offset == self.selection.cursor {
             return match side == self.side {
                 true => Mark::Cursor,
@@ -166,10 +189,28 @@ impl Painter {
         }
     }
 
-    fn color(&self, class: Class, mark: Mark) -> Hsla {
+    /// Whether the cursor is a line before a byte.
+    fn has_caret(&self) -> bool {
+        self.insert && self.selection.is_single() && self.half.is_none()
+    }
+
+    /// Whether a row has the cursor, even after its last byte.
+    fn is_of_cursor(&self, row: &Range<u64>) -> bool {
+        self.selection.cursor / self.layout.per_row == row.start / self.layout.per_row
+    }
+
+    fn is_changed(&self, offset: u64) -> bool {
+        let next = self.changed.partition_point(|range| range.end <= offset);
+        let range = self.changed.get(next);
+        range.is_some_and(|range| range.contains(&offset))
+    }
+
+    fn color(&self, offset: u64, class: Class, mark: Mark) -> Hsla {
         match mark {
             Mark::Cursor => self.palette.accent_fg,
             Mark::CurrentHit => self.colors.current_hit_fg,
+            Mark::Half => self.palette.fg,
+            _ if self.is_changed(offset) => self.palette.fg,
             _ if self.colored => self.colors.of(class),
             _ => self.colors.text,
         }
@@ -178,7 +219,7 @@ impl Painter {
     fn paint_mark(&self, mark: Mark, bounds: Bounds<Pixels>, window: &mut Window) {
         let color = match mark {
             Mark::None => return,
-            Mark::Selected | Mark::Mirror => self.colors.selection,
+            Mark::Selected | Mark::Mirror | Mark::Half => self.colors.selection,
             Mark::Cursor => self.palette.accent,
             Mark::Hit => self.colors.hit,
             Mark::CurrentHit => self.colors.current_hit,
@@ -190,42 +231,71 @@ impl Painter {
                 .border_color(self.palette.accent);
         }
         window.paint_quad(quad);
+        if mark == Mark::Half {
+            // Under the digit that is missing.
+            let line = Bounds::from_corners(
+                point(bounds.center().x, bounds.bottom() - px(HALF_LINE)),
+                bounds.bottom_right(),
+            );
+            window.paint_quad(fill(line, self.palette.accent));
+        }
     }
 
-    /// The marks of a row, joined while they are the same and in the same group. `place` is the
-    /// left and the right of the mark of a column.
+    /// The marks of a row and of what is not saved in it, and the cursor when it is a line.
     fn paint_marks(
         &self,
         row: Range<u64>,
         side: Side,
         group: Option<u64>,
-        place: impl Fn(u64) -> (f32, f32),
+        place: impl Fn(u64) -> (f32, f32) + Copy,
         y: Range<f32>,
         window: &mut Window,
     ) {
-        let start = row.start;
-        let mut run: Option<(Mark, u64, u64)> = None;
-        for offset in row.clone().chain([row.end]) {
-            let mark = match offset < row.end {
-                true => self.mark(offset, side),
-                false => Mark::None,
+        let changed = |offset| self.is_changed(offset);
+        let line = y.end - CHANGE_LINE..y.end;
+        if !self.changed.is_empty() {
+            let mut paint = |bounds: Bounds<Pixels>, _: bool| {
+                let quad = fill(bounds, self.palette.success_subtle);
+                window.paint_quad(quad.corner_radii(px(MARK_RADIUS)));
             };
-            let column = offset - start;
-            let splits = group.is_some_and(|group| column.is_multiple_of(group));
-            match &mut run {
-                Some((last, _, end)) if *last == mark && !splits => *end = column,
-                run => {
-                    if let Some((mark, from, to)) = run.take() {
-                        let bounds = Bounds::from_corners(
-                            point(px(place(from).0), px(y.start)),
-                            point(px(place(to).1), px(y.end)),
-                        );
-                        self.paint_mark(mark, bounds, window);
-                    }
-                    *run = Some((mark, column, column));
-                }
+            runs(row.clone(), group, place, y.clone(), changed, &mut paint);
+        }
+        let mut paint = |bounds, mark| self.paint_mark(mark, bounds, window);
+        let mark = |offset| self.mark(offset, side);
+        runs(row.clone(), group, place, y.clone(), mark, &mut paint);
+        if !self.changed.is_empty() {
+            let mut paint = |bounds: Bounds<Pixels>, _: bool| {
+                // Inside the round corners.
+                let inside = bounds.inset(px(1.0)).left()..bounds.inset(px(1.0)).right();
+                let line = Bounds::from_corners(
+                    point(inside.start, bounds.top()),
+                    point(inside.end, bounds.bottom()),
+                );
+                let quad = fill(line, self.palette.success);
+                window.paint_quad(quad.corner_radii(px(CHANGE_LINE / 2.0)));
+            };
+            runs(row.clone(), group, place, line, changed, &mut paint);
+        }
+        let cursor = self.selection.cursor;
+        if self.has_caret() && (row.start..=row.end).contains(&cursor) {
+            let column = cursor - row.start;
+            // At the end of a row it is at the start of the next one.
+            if column < self.layout.per_row {
+                self.paint_caret(place(column).0, side, y, window);
             }
         }
+    }
+
+    fn paint_caret(&self, x: f32, side: Side, y: Range<f32>, window: &mut Window) {
+        let bounds = Bounds::from_corners(
+            point(px(x - CARET_WIDTH), px(y.start)),
+            point(px(x), px(y.end)),
+        );
+        let color = match side == self.side {
+            true => self.palette.accent,
+            false => self.palette.fg_muted,
+        };
+        window.paint_quad(fill(bounds, color));
     }
 
     /// The offset of a row, as the settings ask.
@@ -244,9 +314,10 @@ impl Painter {
         let rows = self.layout.range(self.top);
         let first = rows.start / self.layout.per_row;
         let height = self.geometry.row_height();
-        let mut row = first;
-        let mut start = rows.start;
-        while start < rows.end {
+        // A row can have only the place after the last byte.
+        let last = (self.top + self.layout.visible).ceil() as u64;
+        for row in first..last.min(self.layout.rows()) {
+            let start = row * self.layout.per_row;
             let end = (start + self.layout.per_row).min(self.layout.len);
             // In f64: the number of the row can be larger than what an f32 counts.
             let down = (row as f64 - self.top) * f64::from(height);
@@ -259,8 +330,6 @@ impl Painter {
                     self.paint_record(records, row, start..end, y, area, &mut shapes, window, cx)
                 }
             }
-            start = end;
-            row += 1;
         }
     }
 
@@ -277,7 +346,7 @@ impl Painter {
     ) {
         let height = hex.row_height();
         let origin = f32::from(area.left()) - self.left;
-        let here = row.contains(&self.selection.cursor);
+        let here = self.is_of_cursor(&row);
         let color = match here {
             true => self.palette.fg,
             false => self.colors.dim,
@@ -313,13 +382,13 @@ impl Painter {
             };
             let column = offset - row.start;
             let (glyph, class) = bytes.cell(index);
-            let color = self.color(class, self.mark(offset, Side::Hex));
+            let color = self.color(offset, class, self.mark(offset, Side::Hex));
             let at = point(px(origin + hex.digits_x(column)), px(y));
             let shape = Shape::Byte(bytes.bytes[index]);
             let shaped = self.shape(shape, color, shapes, window);
             paint_line(shaped, at, height, window, cx);
             if let Some(char) = char_of(glyph) {
-                let color = self.color(class, self.mark(offset, Side::Text));
+                let color = self.color(offset, class, self.mark(offset, Side::Text));
                 let at = point(px(origin + hex.char_x(column)), px(y));
                 let shaped = self.shape(Shape::Char(char), color, shapes, window);
                 paint_line(shaped, at, height, window, cx);
@@ -341,7 +410,7 @@ impl Painter {
     ) {
         let line = records.line_height();
         let y = y + records.line_top();
-        let color = match row.contains(&self.selection.cursor) {
+        let color = match self.is_of_cursor(&row) {
             true => self.palette.fg,
             false => self.colors.dim,
         };
@@ -378,7 +447,7 @@ impl Painter {
                     continue;
                 };
                 let (glyph, class) = bytes.cell(index);
-                let color = self.color(class, self.mark(offset, Side::Text));
+                let color = self.color(offset, class, self.mark(offset, Side::Text));
                 let x = px(origin + records.byte_x(offset - row.start));
                 if let Some(char) = char_of(glyph) {
                     let shaped = self.shape(Shape::Char(char), color, shapes, window);
@@ -412,7 +481,7 @@ impl Painter {
             Geometry::Hex(hex) => {
                 let mut shapes = Shapes::new();
                 for place in 0..hex.per_row {
-                    let color = match place == column && self.layout.len > 0 {
+                    let color = match place == column && self.layout.places() > 0 {
                         true => self.palette.fg,
                         false => self.palette.fg_muted,
                     };
@@ -444,6 +513,42 @@ impl Painter {
                         paint_line(shaped, at, height, window, cx);
                     }
                 });
+            }
+        }
+    }
+}
+
+/// Paints what the bytes of a row have, joined while it is the same and in the same group. `place` is
+/// the left and the right of a column, and the default of `T` is nothing to paint.
+fn runs<T: Copy + PartialEq + Default>(
+    row: Range<u64>,
+    group: Option<u64>,
+    place: impl Fn(u64) -> (f32, f32),
+    y: Range<f32>,
+    has: impl Fn(u64) -> T,
+    paint: &mut dyn FnMut(Bounds<Pixels>, T),
+) {
+    let mut run: Option<(T, u64, u64)> = None;
+    for offset in row.clone().chain([row.end]) {
+        let now = match offset < row.end {
+            true => has(offset),
+            false => T::default(),
+        };
+        let column = offset - row.start;
+        let splits = group.is_some_and(|group| column.is_multiple_of(group));
+        match &mut run {
+            Some((last, _, end)) if *last == now && !splits => *end = column,
+            run => {
+                if let Some((last, from, to)) = run.take()
+                    && last != T::default()
+                {
+                    let bounds = Bounds::from_corners(
+                        point(px(place(from).0), px(y.start)),
+                        point(px(place(to).1), px(y.end)),
+                    );
+                    paint(bounds, last);
+                }
+                *run = Some((now, column, column));
             }
         }
     }

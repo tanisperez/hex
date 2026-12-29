@@ -17,14 +17,15 @@ use telaio_ui::fonts::font_options;
 use crate::state::launch;
 use crate::state::locale::{self, LanguageChoice};
 use crate::state::settings::{
-    self, Choice, HEX_FONT_SIZE_RANGE, OffsetStyle, OpenAs, OrderChoice, RECORD_LENGTH_RANGE,
-    Settings, ThemeChoice, UI_FONT_SIZE_RANGE, UI_FONT_SIZE_STEP,
+    self, Choice, Filler, HEX_FONT_SIZE_RANGE, OffsetStyle, OpenAs, OrderChoice,
+    RECORD_LENGTH_RANGE, Settings, ThemeChoice, UI_FONT_SIZE_RANGE, UI_FONT_SIZE_STEP,
 };
 use crate::theme::{self, BytePalette, PaletteExt};
 
 use super::encodings::long_name;
 use super::logo::logo;
 use super::root::AppView;
+use super::status_bar::mode_name;
 
 const ABOUT_ICON: f32 = 48.0;
 const SELECT_WIDTH: f32 = 210.0;
@@ -37,15 +38,17 @@ pub(super) enum Category {
     Appearance,
     View,
     Text,
+    Editing,
     Shortcuts,
     About,
 }
 
 impl Category {
-    const ALL: [Category; 5] = [
+    const ALL: [Category; 6] = [
         Category::Appearance,
         Category::View,
         Category::Text,
+        Category::Editing,
         Category::Shortcuts,
         Category::About,
     ];
@@ -55,6 +58,7 @@ impl Category {
             Category::Appearance => IconName::Palette,
             Category::View => IconName::Binary,
             Category::Text => IconName::Type,
+            Category::Editing => IconName::Pencil,
             Category::Shortcuts => IconName::Keyboard,
             Category::About => IconName::Info,
         }
@@ -65,6 +69,7 @@ impl Category {
             Category::Appearance => t!("settings.category.appearance"),
             Category::View => t!("settings.category.view"),
             Category::Text => t!("settings.category.text"),
+            Category::Editing => t!("settings.category.editing"),
             Category::Shortcuts => t!("settings.category.shortcuts"),
             Category::About => t!("settings.category.about"),
         };
@@ -77,6 +82,7 @@ impl Category {
             "settings" | "settings-appearance" => Category::Appearance,
             "settings-view" => Category::View,
             "settings-text" => Category::Text,
+            "settings-editing" => Category::Editing,
             "settings-shortcuts" => Category::Shortcuts,
             "settings-about" => Category::About,
             _ => return None,
@@ -232,6 +238,7 @@ impl AppView {
             Category::Appearance => self.appearance_sections(cx),
             Category::View => self.view_sections(cx),
             Category::Text => self.text_sections(cx),
+            Category::Editing => self.editing_sections(cx),
             Category::Shortcuts => self.shortcut_sections(cx),
             Category::About => self.about_sections(cx),
         };
@@ -540,6 +547,55 @@ impl AppView {
                     .description(t!("settings.record_length_detail")),
             )
             .into_any_element(),
+        ]
+    }
+
+    fn editing_sections(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
+        let settings = &self.settings;
+        let mode = self.choices(
+            "settings-mode",
+            settings.mode,
+            mode_name,
+            |s, choice| s.mode = choice,
+            cx,
+        );
+        let filler = self.choices(
+            "settings-filler",
+            settings.filler,
+            |choice| match choice {
+                Filler::Zero => "00".to_string(),
+                Filler::Space => t!("settings.filler.space").into_owned(),
+            },
+            |s, choice| s.filler = choice,
+            cx,
+        );
+        vec![
+            section(None)
+                .child(
+                    LabeledRow::new(t!("settings.edit_mode"), mode)
+                        .description(t!("settings.edit_mode_detail")),
+                )
+                .child(
+                    LabeledRow::new(
+                        t!("settings.backup"),
+                        self.toggle("backup", settings.backup, cx, |s, on| s.backup = on),
+                    )
+                    .description(t!("settings.backup_detail")),
+                )
+                .child(
+                    LabeledRow::new(
+                        t!("settings.mark_changes"),
+                        self.toggle("mark-changes", settings.mark_changes, cx, |s, on| {
+                            s.mark_changes = on
+                        }),
+                    )
+                    .description(t!("settings.mark_changes_detail")),
+                )
+                .child(
+                    LabeledRow::new(t!("settings.filler"), filler)
+                        .description(t!("settings.filler_detail")),
+                )
+                .into_any_element(),
         ]
     }
 

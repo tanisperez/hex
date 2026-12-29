@@ -107,9 +107,20 @@ impl Source {
             && fs::metadata(&self.path).is_ok_and(|metadata| Stamp::read(&metadata) != self.stamp)
     }
 
+    /// Whether the system makes it up when it is read, as the ones of `/proc`.
+    pub(crate) fn is_generated(&self) -> bool {
+        self.stamp.len == 0 && matches!(&self.bytes, Bytes::Memory(content) if !content.is_empty())
+    }
+
+    /// Whether the system lets it be written. It changes nothing.
+    pub fn can_write(&self) -> bool {
+        !self.is_generated() && File::options().write(true).open(&self.path).is_ok()
+    }
+
     /// Reads `len` bytes from `offset`, or up to the end of the file. A file that is shorter than
     /// when it was opened is an error: what is missing is not invented.
-    pub fn read(&self, offset: u64, len: usize) -> io::Result<Vec<u8>> {
+    #[cfg(test)]
+    pub(crate) fn read(&self, offset: u64, len: usize) -> io::Result<Vec<u8>> {
         let len = (self.len.saturating_sub(offset)).min(len as u64) as usize;
         let mut buffer = vec![0; len];
         self.read_into(offset, &mut buffer)?;
@@ -184,6 +195,8 @@ mod tests {
         assert_eq!(source.read(8, 100).unwrap(), b"89");
         assert_eq!(source.read(50, 5).unwrap(), b"");
         assert!(!source.has_changed());
+        assert!(source.can_write());
+        assert!(!source.has_changed(), "asking does not touch it");
     }
 
     #[test]
@@ -222,6 +235,7 @@ mod tests {
         assert!(source.has_changed());
         fs::remove_file(&path).unwrap();
         assert!(!source.has_changed());
+        assert!(!source.can_write());
     }
 
     #[cfg(target_os = "linux")]
