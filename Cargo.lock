@@ -6800,8 +6800,8 @@ dependencies = [
 
 [[package]]
 name = "telaio-app"
-version = "0.66.0"
-source = "git+https://github.com/tanisperez/telaio?tag=v0.66.0#335e42f7c8f87c0d8df550c7f1ec8bd852aeb093"
+version = "0.68.0"
+source = "git+https://github.com/tanisperez/telaio?tag=v0.68.0#534274ee1554e1a64abd2b4ff0c36c628110cac6"
 dependencies = [
  "chrono",
  "dirs 7.0.0",
@@ -6820,8 +6820,8 @@ dependencies = [
 
 [[package]]
 name = "telaio-ui"
-version = "0.66.0"
-source = "git+https://github.com/tanisperez/telaio?tag=v0.66.0#335e42f7c8f87c0d8df550c7f1ec8bd852aeb093"
+version = "0.68.0"
+source = "git+https://github.com/tanisperez/telaio?tag=v0.68.0#534274ee1554e1a64abd2b4ff0c36c628110cac6"
 dependencies = [
  "gpui-kit",
  "rust-i18n",
@@ -6830,8 +6830,8 @@ dependencies = [
 
 [[package]]
 name = "telaio-update"
-version = "0.66.0"
-source = "git+https://github.com/tanisperez/telaio?tag=v0.66.0#335e42f7c8f87c0d8df550c7f1ec8bd852aeb093"
+version = "0.68.0"
+source = "git+https://github.com/tanisperez/telaio?tag=v0.68.0#534274ee1554e1a64abd2b4ff0c36c628110cac6"
 dependencies = [
  "dirs 7.0.0",
  "log",
